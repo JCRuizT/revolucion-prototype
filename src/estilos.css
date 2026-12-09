@@ -1,0 +1,632 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+
+/* Dirección visual aprobada (imágenes del cliente). */
+@theme {
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+
+  /* Tipografía fina: pesos 400, 500 y 600. */
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 600;
+
+  /* Roles de letra (estándar del 30/11/2026). Cada pantalla elige el rol, no el tamaño:
+     apoyo (text-sm), cuerpo, identificador y control (text-base), sección (text-lg) y título (text-xl, o la utilidad "titulo-pagina").
+     La misma escala sutil en celular, tableta y escritorio: 12, 13, 14 y 16 px.
+     Solo se escriben tres pesos: 400, "font-medium" (500) y "font-semibold" (600). El único texto de 11 px es el título de grupo del menú. */
+  --text-sm: 0.75rem;
+  --text-sm--line-height: 1.125rem;
+  --text-base: 0.8125rem;
+  --text-base--line-height: 1.25rem;
+  --text-lg: 0.875rem;
+  --text-lg--line-height: 1.375rem;
+  --text-xl: 1rem;
+  --text-xl--line-height: 1.5rem;
+  --text-2xl: 1.125rem;
+  --text-2xl--line-height: 1.5rem;
+
+  /* Tres esquinas: 4 px en controles, 6 px en contenedores y ventanas, y el círculo en avatares y contadores. "sm" (2 px) es solo para la pieza que va dentro de un control. */
+  --radius-xs: 2px;
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 4px;
+  --radius-xl: 6px;
+  --radius-2xl: 6px;
+
+  /* Una sola sombra, para lo que flota: menús, listas, avisos y ventanas. Nada fijo lleva sombra. */
+  --shadow-flota: 0 8px 24px rgb(0 26 51 / 0.14);
+
+  --color-institucional: #001a33;
+  --color-institucional-suave: #9dbbd0;
+  --color-marca: #065682;
+  --color-marca-oscuro: #04466b;
+  --color-marca-suave: #e6eff5;
+  --color-cian: #01c2ed;
+
+  --color-fondo: #ffffff;
+  --color-superficie: #ffffff;
+  --color-superficie-suave: #f7f8fa;
+  /* Fondo del selector que filtra una lista. */
+  --color-riel: #f0f2f5;
+  /* Una sola línea para dividir y un borde para los controles. */
+  --color-linea: #e1e6eb;
+  --color-borde: #c9d2db;
+  /* Control apagado que debe verse (interruptor): 3,2 a 1 sobre blanco. */
+  --color-borde-fuerte: #84919e;
+  --color-saldo-pendiente: #b4bfca;
+
+  --color-texto: #001a33;
+  --color-texto-sec: #5e6e7e;
+  --color-texto-menu-grupo: #cfe0ea;
+
+  --color-alerta-fondo: #ffedd2;
+  --color-alerta-fondo-fuerte: #ffd6a3;
+  --color-alerta-texto: #7a3300;
+  --color-alerta-borde: #e39a3b;
+  --color-alerta-linea: #f3cf9f;
+  --color-alerta-icono: #c25a00;
+  --color-info-borde: #b8cfe0;
+  --color-error: #b42318;
+  --color-error-fondo: #fef3f2;
+  --color-error-linea: #f4cdc9;
+  --color-error-texto: #912018;
+  --color-exito: #067647;
+  --color-exito-fondo: #ecfdf3;
+
+  --color-semaforo-rojo: #c0392b;
+  --color-semaforo-ambar: #b7791f;
+  --color-semaforo-verde: #2e7d32;
+  --color-semaforo-gris: #7a8794;
+}
+
+@layer base {
+  /* Zona táctil de 44 px sin agrandar nada (regla 14). En celular y tableta, también la horizontal, un área invisible alrededor del botón
+     recibe el toque. El botón se ve del tamaño de siempre: 36 px en celular y 32 px desde tableta. Las pestañas quedan por fuera porque su
+     fila se desplaza a los lados. */
+  @media (width < 64rem), (pointer: coarse) {
+    button:not([role='tab']),
+    .zona-tactil {
+      position: relative;
+    }
+
+    button:not([role='tab'])::before,
+    .zona-tactil::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 100%;
+      height: 100%;
+      min-width: 44px;
+      min-height: 44px;
+      translate: -50% -50%;
+    }
+  }
+
+  /* Una sola base de 16 px en todos los anchos: los espacios no cambian con el ancho
+     y el tamaño del texto sale únicamente de los roles de arriba. */
+  html {
+    -webkit-text-size-adjust: 100%;
+    font-size: 16px;
+  }
+
+  body {
+    @apply bg-fondo text-texto font-sans antialiased;
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+  }
+
+  /* Un solo anillo de foco en todo el prototipo. */
+  :focus-visible {
+    outline: 2px solid var(--color-marca);
+    outline-offset: 2px;
+  }
+
+  /* En pestañas y filas que llenan su caja, el anillo va por dentro para que no se recorte. */
+  [role='tab']:focus-visible,
+  tr:focus-visible,
+  .anillo-interno:focus-visible {
+    outline-offset: -2px;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--color-marca) 22%, white);
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-borde) transparent;
+  }
+
+  /* El menú lateral es azul: su barra de desplazamiento va clara. */
+  .barra-sobre-marca {
+    scrollbar-color: rgb(255 255 255 / 0.3) transparent;
+  }
+
+  /* Cifras de ancho fijo en las columnas de valores, para que queden alineadas. No va en toda la tabla porque separa el guion de los NIT y las siglas. */
+  td.text-right,
+  th.text-right {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Un valor nunca se parte en dos renglones. En las fichas de las cajas angostas manda la regla de la ficha. */
+  tbody td.text-right {
+    white-space: nowrap;
+  }
+
+  /* El navegador reserva el espacio del botón de borrar aunque la búsqueda esté vacía y cortaba el texto de ayuda. */
+  input[type='search']:placeholder-shown::-webkit-search-cancel-button {
+    display: none;
+  }
+
+  /* Movimiento breve y funcional al pasar el cursor. */
+  @media (prefers-reduced-motion: no-preference) {
+    button,
+    a,
+    tr,
+    [role='tab'],
+    [role='option'],
+    [role='menuitem'] {
+      transition-property: background-color, border-color, color, filter;
+      transition-duration: 120ms;
+      transition-timing-function: ease-out;
+    }
+  }
+
+  /* Una caja con desplazamiento propio contiene a sus textos ocultos (solo para lectores de pantalla); si no, estos se posicionan fuera de ella y ensanchan toda la página. */
+  .overflow-x-auto,
+  .overflow-auto {
+    position: relative;
+  }
+
+  /* iPhone y iPad: los campos de texto a 16 px evitan que el navegador amplíe la página al tocarlos. */
+  @supports (-webkit-touch-callout: none) {
+    input:not([type="checkbox"]):not([type="radio"]),
+    textarea,
+    select {
+      font-size: 16px;
+    }
+  }
+}
+
+/* Campos lado a lado. Cada campo ocupa tres renglones compartidos con sus vecinos (rótulo, caja y mensaje), así las cajas quedan a la
+   misma altura aunque solo uno tenga ayuda o error, o un rótulo ocupe dos líneas. Las columnas se dan con "grid-cols-*"; la separación es
+   siempre de 1 rem. Un campo envuelto en otra caja usa "campo-envoltura" en esa caja. */
+@utility fila-campos {
+  display: grid;
+  column-gap: 1rem;
+  row-gap: 0;
+  margin-bottom: -1rem;
+
+  & > * {
+    grid-row: span 3;
+    min-width: 0;
+    margin-bottom: 1rem;
+  }
+
+  & > .campo-form,
+  & > .campo-envoltura,
+  & > .campo-envoltura > .campo-form {
+    display: grid;
+    grid-row: span 3;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: subgrid;
+    row-gap: 0;
+    align-content: start;
+  }
+
+  & .campo-form > .campo-rotulo {
+    grid-row: 1;
+    align-self: end;
+    margin-bottom: 0.375rem;
+  }
+
+  & .campo-form > .campo-control,
+  & .campo-form > .con-pie:not([data-con-error]) > :first-child {
+    grid-row: 2;
+    align-self: start;
+  }
+
+  /* El campo con error no se estira al alto de su renglón. Solo aquí: en una columna, "start" le quitaría el ancho. */
+  & .campo-form > .con-pie[data-con-error] {
+    align-self: start;
+  }
+
+  & .campo-form > .campo-mensaje {
+    grid-row: 3;
+    align-self: start;
+    margin-top: 0.375rem;
+  }
+}
+
+/* Campo con pie (PAT-06). El control conserva su ancho y su alto: con error solo cambia el color de su borde, las esquinas de abajo quedan
+   rectas y el mensaje se pega debajo. Va sin capa para ganarle a las utilidades del control. */
+.con-pie:not([data-con-error]) {
+  display: contents;
+}
+
+.con-pie[data-con-error] {
+  display: block;
+  min-width: 0;
+}
+
+.con-pie[data-con-error] > .con-pie-control,
+.con-pie[data-con-error] > .con-pie-capa > .con-pie-control {
+  width: 100%;
+  border-color: var(--color-error);
+  border-bottom-color: var(--color-error-linea);
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+/* Con error, el resalte del campo seleccionado es del mismo rojo suave de la alerta y rodea el campo y su pie. No cambia ningún tamaño.
+   Sin error, cada control conserva su resalte. */
+.con-pie[data-con-error]:has(> .con-pie-control:focus-visible, > .con-pie-capa > .con-pie-control:focus-visible) {
+  border-radius: var(--radius-lg);
+  box-shadow: 0 0 0 3px var(--color-error-linea);
+}
+
+.con-pie[data-con-error] > .con-pie-control:focus-visible,
+.con-pie[data-con-error] > .con-pie-capa > .con-pie-control:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+/* Junto a otros campos, el pie ocupa también el renglón de la ayuda: la ayuda de los vecinos no se corre. */
+.con-pie.con-pie-amplio[data-con-error] {
+  grid-row: 2 / span 2;
+}
+
+/* El texto del pie no cuenta para el ancho: siempre toma el del campo y, si no cabe, salta de línea. */
+.campo-pie {
+  box-sizing: border-box;
+  width: 0;
+  min-width: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.375rem;
+  padding: 0.1875rem 0.75rem 0.1875rem 0.625rem;
+  border: 1px solid var(--color-error);
+  border-top: 0;
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  background: var(--color-error-fondo);
+  color: var(--color-error-texto);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  font-weight: 500;
+  text-align: left;
+}
+
+/* Sin un control con borde propio (casillas, opciones, fotos), el pie va completo debajo. */
+.campo-pie.campo-pie-suelto {
+  margin-top: 0.25rem;
+  border-top: 1px solid var(--color-error);
+  border-radius: var(--radius-lg);
+}
+
+.campo-pie > svg {
+  flex: none;
+  margin-top: 3px;
+}
+
+/* Tablas que en cajas angostas pasan a fichas: cada fila es un bloque con su primer dato como título y los demás con su rótulo
+   (data-rotulo en la celda). La caja que contiene la tabla lleva "@container". La "ancha" es para tablas de muchas columnas. */
+@utility tabla-en-fichas {
+  @container (width < 40rem) {
+    & {
+      display: block;
+      min-width: 0 !important;
+    }
+    & colgroup,
+    & thead {
+      display: none;
+    }
+    & tbody,
+    & tfoot {
+      display: block;
+    }
+    & tr {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+      align-items: start;
+      gap: 0.5rem 1rem;
+      padding: 0.75rem 1rem;
+    }
+    & td {
+      display: block;
+      min-width: 0;
+      padding: 0;
+      text-align: left;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+    & td:first-child {
+      grid-column: 1 / -1;
+    }
+    & td:empty {
+      display: none;
+    }
+    & td[data-rotulo]::before {
+      content: attr(data-rotulo);
+      display: block;
+      font-size: var(--text-sm);
+      font-weight: 400;
+      color: var(--color-texto-sec);
+    }
+  }
+}
+
+@utility tabla-en-fichas-ancha {
+  @container (width < 64rem) {
+    & {
+      display: block;
+      min-width: 0 !important;
+    }
+    & colgroup,
+    & thead {
+      display: none;
+    }
+    & tbody,
+    & tfoot {
+      display: block;
+    }
+    & tr {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+      align-items: start;
+      gap: 0.5rem 1rem;
+      padding: 0.75rem 1rem;
+    }
+    & td {
+      display: block;
+      min-width: 0;
+      padding: 0;
+      text-align: left;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+    & td:first-child {
+      grid-column: 1 / -1;
+    }
+    & td:empty {
+      display: none;
+    }
+    & td[data-rotulo]::before {
+      content: attr(data-rotulo);
+      display: block;
+      font-size: var(--text-sm);
+      font-weight: 400;
+      color: var(--color-texto-sec);
+    }
+  }
+}
+
+@utility tabla-en-fichas-media {
+  @container (width < 56rem) {
+    & {
+      display: block;
+      min-width: 0 !important;
+    }
+    & colgroup,
+    & thead {
+      display: none;
+    }
+    & tbody,
+    & tfoot {
+      display: block;
+    }
+    & tr {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+      align-items: start;
+      gap: 0.5rem 1rem;
+      padding: 0.75rem 1rem;
+    }
+    & td {
+      display: block;
+      min-width: 0;
+      padding: 0;
+      text-align: left;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+    & td:first-child {
+      grid-column: 1 / -1;
+    }
+    & td:empty {
+      display: none;
+    }
+    & td[data-rotulo]::before {
+      content: attr(data-rotulo);
+      display: block;
+      font-size: var(--text-sm);
+      font-weight: 400;
+      color: var(--color-texto-sec);
+    }
+  }
+}
+
+/* Hoja de la orden de trabajo: la celda activa se marca como en una hoja de cálculo, con borde grueso, fondo suave y el cuadro de la
+   esquina. Se resaltan además el rótulo del dato, el encabezado de la columna y el número de la fila. Sigue marcada mientras su lista está abierta. */
+.celda-excel {
+  position: relative;
+}
+
+.celda-excel,
+.celda-excel input,
+.celda-excel button {
+  cursor: cell;
+}
+
+.celda-excel input:focus {
+  cursor: text;
+}
+
+.celda-excel:focus-visible,
+.celda-excel :focus-visible {
+  outline: none;
+}
+
+.celda-excel:is(:focus-within, :has([aria-expanded='true']))::after {
+  content: '';
+  position: absolute;
+  inset: -1px 0 -1px -1px;
+  z-index: 2;
+  border: 3px solid var(--color-marca);
+  background: color-mix(in srgb, var(--color-marca) 12%, transparent);
+  pointer-events: none;
+}
+
+.celda-excel:is(:focus-within, :has([aria-expanded='true']))::before {
+  content: '';
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  z-index: 3;
+  width: 7px;
+  height: 7px;
+  border: 1px solid #fff;
+  background: var(--color-marca);
+  pointer-events: none;
+}
+
+/* Filas de todo el ancho (agregar): solo el borde, sin cuadro en la esquina. */
+.celda-excel.celda-excel-entera::after {
+  inset: 0;
+}
+
+.celda-excel.celda-excel-entera::before {
+  content: none;
+}
+
+[data-campo]:is(:focus-within, :has([aria-expanded='true'])) > [data-rotulo],
+.hoja-tabla:has([data-columna='nombre']:focus-within) [data-encabezado='nombre'],
+.hoja-tabla:has([data-columna='cantidad']:focus-within) [data-encabezado='cantidad'],
+.hoja-tabla:has([data-columna='mecanico']:focus-within) [data-encabezado='mecanico'] {
+  background: var(--color-info-borde);
+}
+
+.hoja-tabla:has([data-columna='nombre']:focus-within) [data-encabezado='nombre'],
+.hoja-tabla:has([data-columna='cantidad']:focus-within) [data-encabezado='cantidad'],
+.hoja-tabla:has([data-columna='mecanico']:focus-within) [data-encabezado='mecanico'] {
+  box-shadow: inset 0 -2px 0 var(--color-marca);
+}
+
+[data-fila]:has([data-columna]:focus-within) > [data-numero] {
+  background: var(--color-marca);
+  color: #fff;
+}
+
+/* Un solo encabezado de tabla en todo el prototipo. Va sin capa para que ninguna pantalla lo cambie con sus clases (el navegador pondría
+   peso 700 a las celdas de encabezado). */
+thead th {
+  background-color: var(--color-superficie-suave);
+  color: var(--color-texto-sec);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  font-weight: 600;
+}
+
+/* Lo que flota entra con un movimiento breve (regla 13). Se apaga si la persona pidió menos movimiento. */
+@keyframes entra-flotante {
+  from { opacity: 0; transform: translateY(-4px); }
+}
+
+@keyframes entra-ventana {
+  from { opacity: 0; transform: translateY(8px); }
+}
+
+@keyframes entra-fondo {
+  from { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-trigger][data-entering] {
+    animation: entra-flotante 140ms ease-out;
+  }
+  .ventana-fondo[data-entering] {
+    animation: entra-fondo 180ms ease-out;
+  }
+  .ventana-caja[data-entering] {
+    animation: entra-ventana 180ms ease-out;
+  }
+  .aviso-entra {
+    animation: entra-flotante 180ms ease-out;
+  }
+}
+
+/* Título de grupo del menú: el único texto de 11 px. */
+@utility grupo-menu {
+  font-size: 0.6875rem;
+  line-height: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Título de página: un solo tamaño para todas las pantallas. */
+@utility titulo-pagina {
+  font-size: var(--text-xl);
+  line-height: var(--text-xl--line-height);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* Cuadrícula de datos: hasta --cols columnas (3 por defecto), las que quepan según el ancho de su caja (no el de la pantalla), cada una de al menos 7,5 rem. */
+@utility rejilla-datos {
+  display: grid;
+  column-gap: 1.5rem;
+  row-gap: 0.875rem;
+  grid-template-columns: repeat(auto-fill, minmax(max(7.5rem, calc((100% - (var(--cols, 3) - 1) * 1.5rem) / var(--cols, 3) - 1px)), 1fr));
+}
+
+/* Fila de pestañas que se desplaza a los lados en celular y tableta: sin barra de desplazamiento y con el borde derecho difuminado para indicar que hay más. */
+@utility pestanas-desplazables {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+  @media (max-width: 1023px) {
+    mask-image: linear-gradient(to right, #000 calc(100% - 1.5rem), transparent);
+    &::after {
+      content: '';
+      flex: none;
+      width: 1.5rem;
+    }
+  }
+}
+
+/* En celular, las pestañas de pocas secciones se reparten todo el ancho: ninguna queda escondida. Va junto a "pestanas-desplazables". */
+@utility pestanas-repartidas {
+  @media (max-width: 639px) {
+    mask-image: none !important;
+    gap: 0;
+    padding-inline: 0.25rem !important;
+    &::after {
+      content: none !important;
+    }
+    & > [role='tab'] {
+      /* Si los nombres no caben, parten en dos renglones antes que dejar una pestaña por fuera. */
+      flex: 1 1 auto;
+      justify-content: center;
+      text-align: center;
+      white-space: normal;
+      line-height: 1rem;
+      padding-block: 0.25rem;
+      padding-inline: 0.375rem !important;
+    }
+  }
+}
+
+/* Rebote breve de una ventana bloqueada cuando se hace clic en el fondo; sin animación si la persona pidió menos movimiento. */
+@keyframes rebote-ventana {
+  0%, 100% { transform: scale(1); }
+  40% { transform: scale(1.025); }
+  70% { transform: scale(0.99); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ventana-rebote {
+    animation: rebote-ventana 220ms ease-out;
+  }
+}

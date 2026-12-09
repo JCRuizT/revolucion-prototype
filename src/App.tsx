@@ -1,0 +1,106 @@
+import type { ReactElement } from 'react'
+import { Navigate, createBrowserRouter } from 'react-router'
+import { OPCIONES_MENU } from './datos/menu'
+import { Marco } from './marco/Marco'
+import { Bandeja } from './paginas/bandeja/Bandeja'
+import { OrdenCompraPagina, OrdenesCompra } from './paginas/compras/OrdenesCompra'
+import { FichaProveedor, FormularioProveedor, Proveedores } from './paginas/compras/Proveedores'
+import { Autorizaciones } from './paginas/compras/Autorizaciones'
+import { CuadroControl } from './paginas/compras/CuadroControl'
+import { GenerarOrdenes } from './paginas/compras/GenerarOrdenes'
+import { Cotizaciones } from './paginas/compras/Solicitudes'
+import { AsistenteCargue } from './paginas/cargue/AsistenteCargue'
+import { ParametrosContables } from './paginas/contabilidad/ParametrosContables'
+import { Expediente } from './paginas/expediente/Expediente'
+import { CortePagina, Cortes } from './paginas/facturacion/Cortes'
+import { Facturas } from './paginas/facturacion/Facturas'
+import { LiquidacionPagina, Liquidaciones } from './paginas/facturacion/Liquidaciones'
+import { HistorialVehiculos } from './paginas/historial/HistorialVehiculos'
+import { NuevoIngreso } from './paginas/ingreso/NuevoIngreso'
+import { Inicio } from './paginas/Inicio'
+import { InicioSesion } from './paginas/InicioSesion'
+import { PaginaOpcion } from './paginas/PaginaOpcion'
+import { Contratos, FichaContrato, FormularioContrato } from './paginas/maestras/Contratos'
+import { Dependencias } from './paginas/maestras/Dependencias'
+import { Entidades, FichaEntidad, FormularioEntidad } from './paginas/maestras/Entidades'
+import { FichaMecanico, FormularioMecanico, Mecanicos } from './paginas/maestras/Mecanicos'
+import { FichaSucursal, FormularioSucursal, Sucursales } from './paginas/maestras/Sucursales'
+import { OfertaContrato } from './paginas/oferta/OfertaContrato'
+import { OfertaEconomica } from './paginas/oferta/OfertaEconomica'
+import { RecuperarContrasena } from './paginas/RecuperarContrasena'
+import { RespuestaEntidad } from './paginas/respuesta/RespuestaEntidad'
+import { ContrasenaNueva } from './paginas/ContrasenaNueva'
+import { Salida } from './paginas/salida/Salida'
+import { FichaUsuario, PermisosIniciales } from './paginas/usuarios/FichaUsuario'
+import { FormularioUsuario } from './paginas/usuarios/FormularioUsuario'
+import { Usuarios } from './paginas/usuarios/Usuarios'
+import { SemaforoSaldos } from './paginas/saldos/SemaforoSaldos'
+import { FichaVehiculo } from './paginas/vehiculos/FichaVehiculo'
+import { NuevoVehiculo } from './paginas/vehiculos/NuevoVehiculo'
+import { Vehiculos } from './paginas/vehiculos/Vehiculos'
+
+const PAGINAS_MAESTRAS: Record<string, ReactElement> = {
+  entidades: <Entidades />,
+  dependencias: <Dependencias />,
+  contratos: <Contratos />,
+  mecanicos: <Mecanicos />,
+  sucursales: <Sucursales />,
+  usuarios: <Usuarios />,
+  'cortes-y-prefactura': <Cortes />,
+  facturas: <Facturas />,
+  'liquidacion-de-mecanicos': <Liquidaciones />,
+  'catalogo-contable': <ParametrosContables seccion="catalogo" />,
+  'parametros-por-contrato': <ParametrosContables seccion="contrato" />,
+}
+
+export const enrutador = createBrowserRouter([
+  { path: '/ingresar', element: <InicioSesion /> },
+  { path: '/respuesta/:codigo', element: <RespuestaEntidad /> },
+  { path: '/recuperar-contrasena', element: <RecuperarContrasena /> },
+  { path: '/restablecer-contrasena', element: <ContrasenaNueva /> },
+  {
+    path: '/',
+    element: <Marco />,
+    children: [
+      { index: true, element: <Inicio /> },
+      ...OPCIONES_MENU.map((opcion) => ({
+        path: opcion.ruta.slice(1),
+        element: opcion.id === 'vehiculos-en-proceso' ? <Bandeja /> : opcion.id === 'historial-de-vehiculos' ? <HistorialVehiculos /> : opcion.id === 'vehiculos' ? <Vehiculos /> : opcion.id === 'oferta-economica' ? <OfertaEconomica /> : opcion.id === 'semaforo-de-saldos' ? <SemaforoSaldos /> : opcion.id === 'solicitudes-de-compra' ? <Cotizaciones /> : opcion.id === 'autorizaciones' ? <Autorizaciones /> : opcion.id === 'ordenes-de-compra' ? <OrdenesCompra /> : opcion.id === 'proveedores' ? <Proveedores /> : PAGINAS_MAESTRAS[opcion.id] ?? <PaginaOpcion titulo={opcion.nombre} />,
+      })),
+      { path: 'procesos/:id', element: <Expediente /> },
+      { path: 'cortes-y-prefactura/:id', element: <CortePagina /> },
+      { path: 'liquidacion-de-mecanicos/:id', element: <LiquidacionPagina /> },
+      { path: 'solicitudes-de-compra/:id', element: <Cotizaciones /> },
+      { path: 'solicitudes-de-compra/:id/cuadro', element: <CuadroControl /> },
+      { path: 'solicitudes-de-compra/:id/generar-ordenes', element: <GenerarOrdenes /> },
+      { path: 'ordenes-de-compra/:id', element: <OrdenCompraPagina /> },
+      { path: 'proveedores/nuevo', element: <FormularioProveedor /> },
+      { path: 'proveedores/:id', element: <FichaProveedor /> },
+      { path: 'proveedores/:id/modificar', element: <FormularioProveedor /> },
+      { path: 'ingresos/nuevo', element: <NuevoIngreso /> },
+      { path: 'procesos/:id/salida', element: <Salida /> },
+      { path: 'vehiculos/nuevo', element: <NuevoVehiculo /> },
+      { path: 'vehiculos/cargue', element: <AsistenteCargue tipo="vehiculos" /> },
+      { path: 'vehiculos/:id', element: <FichaVehiculo /> },
+      { path: 'oferta-economica/:contratoId', element: <OfertaContrato /> },
+      { path: 'oferta-economica/:contratoId/cargue', element: <AsistenteCargue tipo="oferta" /> },
+      { path: 'entidades/nueva', element: <FormularioEntidad /> },
+      { path: 'entidades/:id', element: <FichaEntidad /> },
+      { path: 'entidades/:id/modificar', element: <FormularioEntidad /> },
+      { path: 'contratos/nuevo', element: <FormularioContrato /> },
+      { path: 'contratos/:id', element: <FichaContrato /> },
+      { path: 'contratos/:id/modificar', element: <FormularioContrato /> },
+      { path: 'mecanicos/nuevo', element: <FormularioMecanico /> },
+      { path: 'mecanicos/:id', element: <FichaMecanico /> },
+      { path: 'mecanicos/:id/modificar', element: <FormularioMecanico /> },
+      { path: 'sucursales/nueva', element: <FormularioSucursal /> },
+      { path: 'sucursales/:id', element: <FichaSucursal /> },
+      { path: 'sucursales/:id/modificar', element: <FormularioSucursal /> },
+      { path: 'usuarios/nuevo', element: <FormularioUsuario /> },
+      { path: 'usuarios/:id', element: <FichaUsuario /> },
+      { path: 'usuarios/:id/modificar', element: <FormularioUsuario /> },
+      { path: 'usuarios/:id/permisos-iniciales', element: <PermisosIniciales /> },
+      { path: '*', element: <Navigate to="/" replace /> },
+    ],
+  },
+])
