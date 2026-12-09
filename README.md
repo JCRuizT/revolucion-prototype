@@ -7,7 +7,7 @@ Prototipo navegable del sistema de gestión del taller. Funciona solo en el nave
 | Comando | Para qué |
 | :---- | :---- |
 | `npm run dev` | Abre el prototipo en `http://localhost:5173` |
-| `npm run verificar` | Revisa los tipos y corre las pruebas, incluida la revisión automática de las reglas de contenido |
+| `npm run verify` | Revisa los tipos y corre las pruebas, incluida la revisión automática de las reglas de contenido |
 | `npm run build` | Genera la versión para publicar en `dist/` |
 
 ## Usuarios de demostración

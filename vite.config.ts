@@ -29,7 +29,7 @@ export default defineConfig({
     }),
   ],
   test: {
-    include: ['pruebas/**/*.test.ts'],
+    include: ['tests/**/*.test.ts'],
     environment: 'node',
   },
 })

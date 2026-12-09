@@ -1,0 +1,86 @@
+import { useEffect } from 'react'
+import { CircleCheck } from 'lucide-react'
+import { useParams } from 'react-router'
+import { responderPorEnlace } from '../../data/acciones'
+import { useAlmacen } from '../../data/almacen'
+import { procesoDeEnlace } from '../../data/acciones'
+import { contratoDe, lineasVigentes } from '../../data/procesos'
+import { totalesDe } from '../../data/procesos'
+import { fecha, fechaHora, moneda } from '../../utils/formato'
+import { FormularioRespuesta, type DecisionEnviada } from './FormularioRespuesta'
+import { RespuestaRecibida } from './RespuestaRecibida'
+
+// ENT-01: página pública de respuesta de la entidad. No lleva menú ni inicio de sesión; el enlace es único por envío,
+// no vence y, cuando la entidad responde, queda solo de consulta.
+export function RespuestaEntidad() {
+  const { codigo = '' } = useParams()
+  const datos = useAlmacen((estado) => estado.datos)
+  const ejecutarPublico = useAlmacen((estado) => estado.ejecutarPublico)
+  const encontrado = procesoDeEnlace(datos, codigo)
+
+  useEffect(() => {
+    document.title = 'Respuesta a la orden de trabajo'
+  }, [])
+
+  const proceso = encontrado?.proceso
+  const envio = proceso?.envios.find((e) => e.id === encontrado?.envioId)
+  const ot = proceso?.ot
+  const lineas = envio && proceso ? lineasVigentes(proceso).filter((l) => envio.lineasIds.includes(l.id)) : []
+  const contrato = proceso ? contratoDe(datos, proceso) : undefined
+  const entidad = proceso ? datos.entidades.find((e) => e.id === proceso.entidadId) : undefined
+  const respuesta = ot?.respuestas.find((r) => r.envioId === envio?.id)
+  const totales = totalesDe(lineas)
+
+  const enviar = (decisiones: DecisionEnviada[]) => {
+    ejecutarPublico((d) => responderPorEnlace(d, codigo, decisiones, new Date().toISOString()))
+  }
+
+  return (
+    <div className="min-h-screen bg-superficie-suave">
+      <header className="bg-marca">
+        <div className="mx-auto flex max-w-4xl items-center px-4 py-2.5 lg:px-8 lg:py-3">
+          <img src="/marca/logo-blanco.png" alt="Revolución Motors" className="h-7 w-auto lg:h-10" />
+        </div>
+      </header>
+      <main className="mx-auto flex max-w-4xl flex-col gap-5 px-4 py-6 lg:px-8 lg:py-8">
+        {!proceso || !envio || !ot ? (
+          <div className="rounded-lg border border-linea bg-superficie px-4 py-3">
+            <h1 className="text-base font-medium">Este enlace no es válido</h1>
+            <p className="mt-1 text-texto-sec">Pida a la coordinación del taller que le envíe el enlace de nuevo.</p>
+          </div>
+        ) : (
+          <>
+            <div className="flex flex-col gap-1">
+              <h1 className="titulo-pagina ">{`Orden de trabajo ${ot.numero}`}</h1>
+              <p className="text-texto-sec">{`${proceso.ingreso.vehiculo.placa}, ${proceso.ingreso.vehiculo.marca} ${proceso.ingreso.vehiculo.linea}, ${entidad?.nombreCorto ?? ''}${contrato ? `, contrato ${contrato.numero}` : ''}`}</p>
+              {!envio.respondidoEn && <p className="text-sm text-texto-sec">{`Enviada el ${fecha(envio.fecha)}`}</p>}
+            </div>
+            {envio.respondidoEn ? (
+              <>
+                <div role="status" className="flex items-center gap-2 rounded-lg border border-linea bg-superficie px-3 py-2.5">
+                  <CircleCheck size={16} className="shrink-0 text-exito" aria-hidden="true" />
+                  <p className="font-medium">{`Respuesta recibida el ${fechaHora(envio.respondidoEn)}`}</p>
+                </div>
+                {respuesta && <RespuestaRecibida respuesta={respuesta} lineas={ot.lineas} diagnosticos={proceso.diagnosticos} />}
+              </>
+            ) : (
+              <>
+                <section aria-label="Respuesta" className="rounded-xl border border-linea bg-superficie p-4 lg:p-5">
+                  <FormularioRespuesta lineas={lineas} diagnosticos={proceso.diagnosticos} alEnviar={enviar} />
+                </section>
+                <dl className="ml-auto grid w-full max-w-xs grid-cols-[1fr_auto] gap-x-6 gap-y-1">
+                  <dt className="text-texto-sec">Subtotal sin IVA</dt>
+                  <dd className="text-right">{moneda(totales.subtotal)}</dd>
+                  <dt className="text-texto-sec">IVA</dt>
+                  <dd className="text-right">{moneda(totales.iva)}</dd>
+                  <dt className="font-semibold">Total con IVA</dt>
+                  <dd className="text-right font-semibold">{moneda(totales.total)}</dd>
+                </dl>
+              </>
+            )}
+          </>
+        )}
+      </main>
+    </div>
+  )
+}

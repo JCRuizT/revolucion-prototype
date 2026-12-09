@@ -50,7 +50,7 @@ Tomada de `insumos/imagenes-aprobadas/` del repositorio `revolucion-requirements
 
 ### Estándar visual (30/11/2026)
 
-Cada pantalla elige un rol, no un tamaño, un color ni una forma. La prueba `pruebas/estandar-visual.test.ts` falla si una pantalla se sale.
+Cada pantalla elige un rol, no un tamaño, un color ni una forma. La prueba `tests/estandar-visual.test.ts` falla si una pantalla se sale.
 
 | Tema | Regla |
 | :---- | :---- |
@@ -58,7 +58,7 @@ Cada pantalla elige un rol, no un tamaño, un color ni una forma. La prueba `pru
 | Negrita | Tres pesos: 400, 500 (controles y pestañas) y 600 (títulos, identificador de la fila y encabezado de tabla). |
 | Botones | Cinco roles: principal (máximo uno por vista), secundario, de fila (azul suave), de texto (acción de una sección) y peligro (solo al confirmar). Componente `Boton` o `claseBoton`. |
 | Dónde van las acciones | De una lista: al final de la fila de filtros, a la derecha. De una ficha: en la banda del registro, a la derecha. De una sección: junto a su título o en la línea de las pestañas. Nunca en la barra superior (indicación del usuario). |
-| Alturas | 32 px desde tableta y 36 px en celular. La zona táctil de 44 px es invisible y la da `estilos.css`. No se agranda ningún control para cumplirla. |
+| Alturas | 32 px desde tableta y 36 px en celular. La zona táctil de 44 px es invisible y la da `styles.css`. No se agranda ningún control para cumplirla. |
 | Esquinas, sombra e íconos | 4 px en controles, 6 px en contenedores y círculo en avatares y contadores. Una sola sombra, solo para lo que flota. Íconos de 16, 18 y 20 px. |
 | Foco | Un solo anillo azul de 2 px. |
 | Tabla | Un encabezado gris de 12 px y 600. Cifras a la derecha y sin partir. |

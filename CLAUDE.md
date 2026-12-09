@@ -14,6 +14,7 @@ Reglas de trabajo:
 - No se agrega nada que la especificación no defina. Lo pendiente se pregunta antes de construirlo.
 - Los comentarios del código pueden citar el identificador de la especificación (por ejemplo, BAN-03), nunca historias de usuario.
 - Un commit por decisión, con el formato `REC-02: descripción` y el pie `Req: REC-02`. Las etiquetas (`v0.1`) marcan las entregas, y cada una lleva el `requirements.lock` correspondiente.
+- Lo técnico va en inglés: carpetas (`src/components`, `src/data`, `src/pages`, `src/layout`, `src/utils`, `src/documents`, `tests`), archivos de configuración y scripts (`npm run verify`). El dominio del taller (compras, facturación, órdenes) queda en español.
 - Sin íconos en los `.md`. Nombres de archivo de documentación en minúscula, con guiones y sin tildes.
 - Antes de entregar una pantalla, se revisa la lista final de las reglas de contenido.
 - Sin repositorio remoto por ahora.
