@@ -43,7 +43,7 @@ export const PESTANA_DE_GESTION: Partial<Record<IdGestion, IdPestana>> = {
   entregar_vehiculo: 'salida',
 }
 
-// "Enviar al supervisor" y "Pasar actividades al taller" solo se ofrecen junto a la hoja de la orden, donde se ve lo que se envía o se pasa
+// "Enviar a la entidad" y "Pasar actividades al taller" solo se ofrecen junto a la hoja de la orden, donde se ve lo que se envía o se pasa
 // (27/11/2026). En otra vista, como Compras, parecen una acción de esa vista. Las demás gestiones, en cualquier vista.
 const SOLO_EN_LA_ORDEN: IdGestion[] = ['enviar_entidad', 'aprobar_actividades']
 

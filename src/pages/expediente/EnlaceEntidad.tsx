@@ -17,8 +17,8 @@ const urlDelEnlace = (codigo: string) => `${window.location.origin}/respuesta/${
 async function copiar(codigo: string, enviado: boolean): Promise<string | null> {
   const url = urlDelEnlace(codigo)
   const copiado = await copiarAlPortapapeles(url)
-  if (copiado) mostrarAviso('exito', enviado ? 'Enviado al supervisor. Enlace copiado' : 'Enlace copiado')
-  else if (enviado) mostrarAviso('exito', 'Enviado al supervisor')
+  if (copiado) mostrarAviso('exito', enviado ? 'Enviado a la entidad. Enlace copiado' : 'Enlace copiado')
+  else if (enviado) mostrarAviso('exito', 'Enviado a la entidad')
   return copiado ? null : url
 }
 
@@ -72,7 +72,7 @@ export function VentanaEnviar({ proceso, alCerrar, alNoPoderCopiar }: { proceso:
     <Ventana
       abierta
       alCerrar={alCerrar}
-      titulo="Enviar al supervisor"
+      titulo="Enviar a la entidad"
       ancho="mediana"
       acciones={
         <>

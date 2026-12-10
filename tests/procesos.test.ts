@@ -454,7 +454,7 @@ describe('elegir qué se envía a la entidad (ENT-01)', () => {
   })
 })
 
-describe('enviar al supervisor (ENT-01)', () => {
+describe('enviar a la entidad (ENT-01)', () => {
   const ctx = { usuarioId: 'valentina', ahora: ahora.toISOString() }
   const id = proceso(121).id
   const conEnlace = generarEnlaceDeRespuesta(datos, ctx, id)

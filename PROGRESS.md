@@ -60,3 +60,4 @@ Orden de la metodología. Cada bloque sigue el ciclo: leer especificación, croq
 - 10/12/2026: etiqueta de envío en cada trabajo o repuesto de la cotización y menú "Solicitudes de aprobación" del supervisor (diseños 1 elegidos por el usuario).
 - 10/12/2026: el supervisor entra directo a "Solicitudes de aprobación" al iniciar sesión.
 - 10/12/2026: se quita la etiqueta "Enlace copiado". Lo que solo se copia sigue "Sin enviar".
+- 10/12/2026: "Enviar al supervisor" pasa a llamarse "Enviar a la entidad".
