@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Controller, useForm } from 'react-hook-form'
-import { Link, Navigate, useNavigate } from 'react-router'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router'
 import { z } from 'zod'
 import { Boton } from '../components/Boton'
 import { Campo } from '../components/Campo'
@@ -27,6 +27,8 @@ export function InicioSesion() {
   const usuario = useUsuarioActual()
   const iniciarSesion = useAlmacen((estado) => estado.iniciarSesion)
   const navegar = useNavigate()
+  // ENT-01: si llegó desde un enlace de respuesta, al ingresar vuelve a él.
+  const volverA = (useLocation().state as { volverA?: string } | null)?.volverA
   const [rechazado, setRechazado] = useState(false)
   const { control, handleSubmit } = useForm<Formulario>({
     resolver: zodResolver(esquema),
@@ -38,7 +40,7 @@ export function InicioSesion() {
     document.title = 'Iniciar sesión'
   }, [])
 
-  if (usuario) return <Navigate to={paginaDeInicio(usuario) ?? '/'} replace />
+  if (usuario) return <Navigate to={volverA ?? paginaDeInicio(usuario) ?? '/'} replace />
 
   const ingresar = handleSubmit(({ correo, contrasena }) => {
     if (!iniciarSesion(correo, contrasena)) {
@@ -48,7 +50,7 @@ export function InicioSesion() {
     useFiltrosBandeja.getState().restablecer()
     const estado = useAlmacen.getState()
     const actual = estado.datos.usuarios.find((u) => u.id === estado.sesion?.usuarioId)
-    navegar(paginaDeInicio(actual) ?? '/', { replace: true })
+    navegar(volverA ?? paginaDeInicio(actual) ?? '/', { replace: true })
   })
 
   return (

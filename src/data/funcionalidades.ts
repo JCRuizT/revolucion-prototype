@@ -70,6 +70,7 @@ export const FUNCIONALIDADES: Funcionalidad[] = [
   { id: 'supervisor_consultar', nombre: 'Consultar los vehículos de mis contratos', grupo: 'procesos', archivo: 'Supervisor de la entidad' },
   { id: 'supervisor_trabajos', nombre: 'Consultar los trabajos realizados por orden de trabajo', grupo: 'procesos', archivo: 'Supervisor de la entidad' },
   { id: 'supervisor_historial', nombre: 'Consultar el historial del vehículo (supervisor)', grupo: 'procesos', archivo: 'Supervisor de la entidad' },
+  { id: 'supervisor_responder', nombre: 'Responder la orden de trabajo', grupo: 'procesos', archivo: 'Supervisor de la entidad' },
 
   // Vehículos y oferta
   { id: 'vehiculos_consultar', nombre: 'Consultar y filtrar vehículos', grupo: 'vehiculos', archivo: 'Vehículos' },

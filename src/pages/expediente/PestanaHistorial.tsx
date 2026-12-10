@@ -4,7 +4,6 @@ import { CajaAlAlto } from '../../components/CajaAlAlto'
 import { RanuraTitulo } from './ranuraTitulo'
 import { Segmentado } from '../../components/Segmentado'
 import { EnlaceArchivo } from '../../components/Archivos'
-import { USUARIO_ENTIDAD } from '../../data/acciones'
 import { nombreEstado } from '../../data/estados'
 import type { Datos, EventoHistorial, Proceso, Usuario } from '../../data/types'
 import { fecha, hora, nombreCompleto } from '../../utils/formato'
@@ -65,7 +64,7 @@ function EventoLinea({ evento, datos, supervisor }: { evento: EventoHistorial; d
       <div className="flex flex-wrap items-baseline gap-x-3 text-sm text-texto-sec">
         <span>{`${fecha(evento.fecha)} ${hora(evento.fecha)}`}</span>
         {autor && !supervisor && <span>{nombreCompleto(autor)}</span>}
-        {evento.usuarioId === USUARIO_ENTIDAD && <span>La entidad</span>}
+        {supervisor && autor?.tipo === 'supervisor' && <span>La entidad</span>}
       </div>
       <div className="mt-1">
         <Descripcion evento={evento} />

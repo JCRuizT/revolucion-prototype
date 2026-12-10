@@ -342,7 +342,7 @@ export type ResultadoRespuesta = 'total' | 'parcial' | 'rechazo'
 export interface RespuestaEntidad {
   id: string
   fecha: string
-  // Quien responde por el enlace no inicia sesión: se guarda como 'entidad'.
+  // El supervisor de la entidad que respondió.
   usuarioId: string
   envioId?: string
   resultado: ResultadoRespuesta

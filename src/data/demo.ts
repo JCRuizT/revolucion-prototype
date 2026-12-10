@@ -35,8 +35,8 @@ import type {
 
 export const CONTRASENA_DEMO = 'Taller2026'
 
-// Quien responde por el enlace no inicia sesión.
-const USUARIO_ENTIDAD = 'entidad'
+// Supervisor con usuario de cada entidad: es quien responde por el enlace.
+const SUPERVISOR_DE: Record<string, string> = { policia: 'marta', syj: 'jorge', sena: 'diana', emcali: 'ricardo', cvc: 'paola' }
 
 export const RECORRIDO: IdEstado[] = [
   'ingresado',
@@ -61,6 +61,8 @@ const FIRMAS = {
   conductor1: firma('M14 40 C 34 70, 52 10, 78 44 S 120 70, 140 30 L 160 52 C 176 26, 200 64, 226 40'),
   conductor2: firma('M16 58 C 40 20, 60 20, 72 50 C 84 74, 108 18, 132 42 S 186 40, 224 24'),
 }
+
+const PERMISOS_SUPERVISOR = ['bandeja', 'expediente', 'supervisor_consultar', 'supervisor_trabajos', 'supervisor_historial', 'supervisor_responder']
 
 function permitir(...ids: string[]): Record<string, PermisoUsuario> {
   const permisos: Record<string, PermisoUsuario> = {}
@@ -147,9 +149,9 @@ export function crearDatosDeDemostracion(ahora: Date = new Date()): Datos {
   const contratos: Contrato[] = [
     { id: 'c-policia', numero: '11-9-10016-2026 LOTE 1', entidadId: 'policia', sedeId: 'cali-norte', objeto: 'Mantenimiento preventivo y correctivo del parque automotor', permiteNoContemplados: true, permiteAjustarValor: false, activo: true, porcentajeAlerta: 80, margenEsperado: 30, numeroProceso: 'MC-PONAL-2026-018', tipoContratacion: 'Licitación pública', supervisor: 'Marta Ruiz', razonSocialContratista: 'Revolución Motors S.A.S.' },
     { id: 'c-syj', numero: '4161.010.26.1.854.2026', entidadId: 'syj', sedeId: 'cali-norte', objeto: 'Mantenimiento del parque automotor de la Secretaría', permiteNoContemplados: true, permiteAjustarValor: true, activo: true, porcentajeAlerta: 80, margenEsperado: 40, numeroProceso: '4161.010.32.1.0098-2026', tipoContratacion: 'Selección abreviada', supervisor: 'Jorge Paredes', razonSocialContratista: 'Revolución Motors S.A.S.' },
-    { id: 'c-sena', numero: 'CO1.PCCNTR.4512-2026', entidadId: 'sena', sedeId: 'cali-norte', objeto: 'Mantenimiento de vehículos del SENA Regional Valle', permiteNoContemplados: false, permiteAjustarValor: false, activo: true, porcentajeAlerta: 85 },
-    { id: 'c-emcali', numero: '500-GA-CS-0112-2026', entidadId: 'emcali', sedeId: 'cali-sur', objeto: 'Mantenimiento de vehículos livianos y pesados', permiteNoContemplados: true, permiteAjustarValor: false, activo: true, porcentajeAlerta: 80 },
-    { id: 'c-cvc', numero: 'CVC-0187-2026', entidadId: 'cvc', sedeId: 'cali-sur', objeto: 'Mantenimiento de la flota de la corporación', permiteNoContemplados: false, permiteAjustarValor: false, activo: true, porcentajeAlerta: 80 },
+    { id: 'c-sena', numero: 'CO1.PCCNTR.4512-2026', entidadId: 'sena', sedeId: 'cali-norte', objeto: 'Mantenimiento de vehículos del SENA Regional Valle', permiteNoContemplados: false, permiteAjustarValor: false, activo: true, porcentajeAlerta: 85, supervisor: 'Diana Ocampo' },
+    { id: 'c-emcali', numero: '500-GA-CS-0112-2026', entidadId: 'emcali', sedeId: 'cali-sur', objeto: 'Mantenimiento de vehículos livianos y pesados', permiteNoContemplados: true, permiteAjustarValor: false, activo: true, porcentajeAlerta: 80, supervisor: 'Ricardo Salazar' },
+    { id: 'c-cvc', numero: 'CVC-0187-2026', entidadId: 'cvc', sedeId: 'cali-sur', objeto: 'Mantenimiento de la flota de la corporación', permiteNoContemplados: false, permiteAjustarValor: false, activo: true, porcentajeAlerta: 80, supervisor: 'Paola Mina' },
   ]
 
   const mecanicos: Mecanico[] = [
@@ -205,7 +207,27 @@ export function crearDatosDeDemostracion(ahora: Date = new Date()): Datos {
     {
       id: 'marta', nombres: 'Marta', apellidos: 'Ruiz', correo: 'marta.ruiz@policia.gov.co', documento: '31.987.220', cargo: 'Supervisora',
       tipo: 'supervisor', sedes: [], alcanceGlobal: false, contratos: ['c-policia'], activo: true, contrasena: CONTRASENA_DEMO,
-      permisos: permitir('bandeja', 'expediente', 'supervisor_consultar', 'supervisor_trabajos', 'supervisor_historial'),
+      permisos: permitir(...PERMISOS_SUPERVISOR),
+    },
+    {
+      id: 'jorge', nombres: 'Jorge', apellidos: 'Paredes', correo: 'jorge.paredes@cali.gov.co', documento: '94.512.763', cargo: 'Supervisor',
+      tipo: 'supervisor', sedes: [], alcanceGlobal: false, contratos: ['c-syj'], activo: true, contrasena: CONTRASENA_DEMO,
+      permisos: permitir(...PERMISOS_SUPERVISOR),
+    },
+    {
+      id: 'diana', nombres: 'Diana', apellidos: 'Ocampo', correo: 'diana.ocampo@sena.edu.co', documento: '66.874.129', cargo: 'Supervisora',
+      tipo: 'supervisor', sedes: [], alcanceGlobal: false, contratos: ['c-sena'], activo: true, contrasena: CONTRASENA_DEMO,
+      permisos: permitir(...PERMISOS_SUPERVISOR),
+    },
+    {
+      id: 'ricardo', nombres: 'Ricardo', apellidos: 'Salazar', correo: 'ricardo.salazar@emcali.com.co', documento: '16.683.540', cargo: 'Supervisor',
+      tipo: 'supervisor', sedes: [], alcanceGlobal: false, contratos: ['c-emcali'], activo: true, contrasena: CONTRASENA_DEMO,
+      permisos: permitir(...PERMISOS_SUPERVISOR),
+    },
+    {
+      id: 'paola', nombres: 'Paola', apellidos: 'Mina', correo: 'paola.mina@cvc.gov.co', documento: '1.144.052.318', cargo: 'Supervisora',
+      tipo: 'supervisor', sedes: [], alcanceGlobal: false, contratos: ['c-cvc'], activo: true, contrasena: CONTRASENA_DEMO,
+      permisos: permitir(...PERMISOS_SUPERVISOR),
     },
     {
       id: 'andres', nombres: 'Andrés', apellidos: 'Mejía', correo: 'andres.mejia@revolucion-motors.com', documento: '79.845.112', cargo: 'Gerencia operativa',
@@ -525,7 +547,7 @@ export function crearDatosDeDemostracion(ahora: Date = new Date()): Datos {
     }
 
     camino.forEach((estado, paso) => {
-      const usuarioId: string = ({ ingresado: 'laura', entregado: 'laura', diagnosticado: 'valentina', en_reparacion: 'pedro', reparado: 'pedro', autorizado: USUARIO_ENTIDAD, no_autorizado: USUARIO_ENTIDAD, autorizado_parcialmente: USUARIO_ENTIDAD } as Record<string, string>)[estado] ?? 'valentina'
+      const usuarioId: string = ({ ingresado: 'laura', entregado: 'laura', diagnosticado: 'valentina', en_reparacion: 'pedro', reparado: 'pedro', autorizado: SUPERVISOR_DE[e.entidadId], no_autorizado: SUPERVISOR_DE[e.entidadId], autorizado_parcialmente: SUPERVISOR_DE[e.entidadId] } as Record<string, string>)[estado] ?? 'valentina'
       historial.push({
         id: `h-${e.consecutivo}-${paso}`, procesoId: id, fecha: hace(horaDe(estado)!), usuarioId, tipo: 'estado',
         estadoAnterior: paso === 0 ? undefined : camino[paso - 1], estadoNuevo: estado,
@@ -594,11 +616,11 @@ export function crearDatosDeDemostracion(ahora: Date = new Date()): Datos {
         const hRespuesta = horaDe(estadoRespuesta)!
         const resultado: 'total' | 'parcial' | 'rechazo' = aprobadas === enviadas.length ? 'total' : aprobadas === 0 ? 'rechazo' : 'parcial'
         respuestas.push({
-          id: `${id}-r1`, fecha: hace(hRespuesta), usuarioId: USUARIO_ENTIDAD, envioId: `${id}-e1`, resultado,
+          id: `${id}-r1`, fecha: hace(hRespuesta), usuarioId: SUPERVISOR_DE[e.entidadId], envioId: `${id}-e1`, resultado,
           decisiones: enviadas.map((l) => ({ lineaId: l.id, decision: l.respuesta === 'aprobado' ? 'aprobado' : 'rechazado', cantidad: l.respuesta === 'aprobado' ? l.cantidad : 0, valor: l.valorUnitario, propuestoCantidad: l.cantidad, propuestoValor: l.valorUnitario })),
         })
         if (envios[0]) envios[0] = { ...envios[0], respondidoEn: hace(hRespuesta) }
-        historial.push({ id: `h-${e.consecutivo}-apr`, procesoId: id, fecha: hace(hRespuesta), usuarioId: USUARIO_ENTIDAD, tipo: 'aprobacion', descripcion: resultado === 'total' ? 'Autorización total' : resultado === 'rechazo' ? 'No autorización total' : `Autorización parcial (${aprobadas} de ${enviadas.length})` })
+        historial.push({ id: `h-${e.consecutivo}-apr`, procesoId: id, fecha: hace(hRespuesta), usuarioId: SUPERVISOR_DE[e.entidadId], tipo: 'aprobacion', descripcion: resultado === 'total' ? 'Autorización total' : resultado === 'rechazo' ? 'No autorización total' : `Autorización parcial (${aprobadas} de ${enviadas.length})` })
       }
       historial.push({ id: `h-${e.consecutivo}-ot`, procesoId: id, fecha: hace(hOrden), usuarioId: 'valentina', tipo: 'orden', descripcion: `Orden de trabajo ${e.ot.numero} creada` })
       ot = {
@@ -734,4 +756,4 @@ export function crearDatosDeDemostracion(ahora: Date = new Date()): Datos {
 }
 
 // Orden de los usuarios en "Ver como" (DIS-03).
-export const ORDEN_VER_COMO = ['valentina', 'laura', 'pedro', 'rosa', 'hernan', 'esteban', 'mauricio', 'marta', 'camilo', 'andres', 'sofia']
+export const ORDEN_VER_COMO = ['valentina', 'laura', 'pedro', 'rosa', 'hernan', 'esteban', 'mauricio', 'marta', 'jorge', 'diana', 'ricardo', 'paola', 'camilo', 'andres', 'sofia']

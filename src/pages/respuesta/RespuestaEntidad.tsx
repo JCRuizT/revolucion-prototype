@@ -1,21 +1,24 @@
 import { useEffect } from 'react'
 import { CircleCheck } from 'lucide-react'
-import { useParams } from 'react-router'
-import { responderPorEnlace } from '../../data/acciones'
-import { useAlmacen } from '../../data/almacen'
-import { procesoDeEnlace } from '../../data/acciones'
+import { Navigate, useLocation, useParams } from 'react-router'
+import { Boton } from '../../components/Boton'
+import { procesoDeEnlace, puedeResponderEnlace, responderPorEnlace } from '../../data/acciones'
+import { useAlmacen, useUsuarioActual } from '../../data/almacen'
 import { contratoDe, lineasVigentes } from '../../data/procesos'
 import { totalesDe } from '../../data/procesos'
-import { fecha, fechaHora, moneda } from '../../utils/formato'
+import { fecha, fechaHora, moneda, nombreCompleto } from '../../utils/formato'
 import { FormularioRespuesta, type DecisionEnviada } from './FormularioRespuesta'
 import { RespuestaRecibida } from './RespuestaRecibida'
 
-// ENT-01: página pública de respuesta de la entidad. No lleva menú ni inicio de sesión; el enlace es único por envío,
-// no vence y, cuando la entidad responde, queda solo de consulta.
+// ENT-01: página de respuesta de la entidad, sin menú. Solo se abre con la sesión del supervisor del contrato. El enlace es único
+// por envío, no vence y, cuando la entidad responde, queda solo de consulta.
 export function RespuestaEntidad() {
   const { codigo = '' } = useParams()
   const datos = useAlmacen((estado) => estado.datos)
-  const ejecutarPublico = useAlmacen((estado) => estado.ejecutarPublico)
+  const ejecutar = useAlmacen((estado) => estado.ejecutar)
+  const cerrarSesion = useAlmacen((estado) => estado.cerrarSesion)
+  const usuario = useUsuarioActual()
+  const { pathname } = useLocation()
   const encontrado = procesoDeEnlace(datos, codigo)
 
   useEffect(() => {
@@ -32,14 +35,23 @@ export function RespuestaEntidad() {
   const totales = totalesDe(lineas)
 
   const enviar = (decisiones: DecisionEnviada[]) => {
-    ejecutarPublico((d) => responderPorEnlace(d, codigo, decisiones, new Date().toISOString()))
+    ejecutar((d, ctx) => responderPorEnlace(d, ctx, codigo, decisiones))
   }
+
+  if (!usuario) return <Navigate to="/ingresar" replace state={{ volverA: pathname }} />
+  const sinAcceso = proceso !== undefined && !puedeResponderEnlace(datos, usuario, proceso)
 
   return (
     <div className="min-h-screen bg-superficie-suave">
       <header className="bg-marca">
-        <div className="mx-auto flex max-w-4xl items-center px-4 py-2.5 lg:px-8 lg:py-3">
+        <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-4 py-2.5 lg:px-8 lg:py-3">
           <img src="/marca/logo-blanco.png" alt="Revolución Motors" className="h-7 w-auto lg:h-10" />
+          <div className="flex min-w-0 items-center gap-3 text-white">
+            <span className="min-w-0 truncate font-medium">{nombreCompleto(usuario)}</span>
+            <button type="button" onClick={cerrarSesion} className="min-h-8 shrink-0 cursor-pointer rounded-lg border border-white/40 px-3 font-medium hover:bg-white/10 max-sm:min-h-9">
+              Cerrar sesión
+            </button>
+          </div>
         </div>
       </header>
       <main className="mx-auto flex max-w-4xl flex-col gap-5 px-4 py-6 lg:px-8 lg:py-8">
@@ -47,6 +59,11 @@ export function RespuestaEntidad() {
           <div className="rounded-lg border border-linea bg-superficie px-4 py-3">
             <h1 className="text-base font-medium">Este enlace no es válido</h1>
             <p className="mt-1 text-texto-sec">Pida a la coordinación del taller que le envíe el enlace de nuevo.</p>
+          </div>
+        ) : sinAcceso ? (
+          <div className="flex flex-col items-start gap-3 rounded-lg border border-linea bg-superficie px-4 py-3">
+            <h1 className="text-base font-medium">No tiene acceso a esta orden de trabajo</h1>
+            <Boton onPress={cerrarSesion}>Ingresar con otro usuario</Boton>
           </div>
         ) : (
           <>

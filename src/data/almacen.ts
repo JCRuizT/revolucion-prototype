@@ -5,7 +5,7 @@ import { crearDatosDeDemostracion } from './demo'
 import type { Datos, Usuario } from './types'
 
 // DIS-03: los datos de texto se guardan en el almacenamiento local del navegador.
-const VERSION_DE_DATOS = 38
+const VERSION_DE_DATOS = 39
 
 interface Sesion {
   usuarioId: string
@@ -23,8 +23,6 @@ interface EstadoAlmacen {
   marcarTodasLeidas: () => void
   alternarMenu: () => void
   ejecutar: (accion: (datos: Datos, ctx: Contexto) => Datos) => void
-  // ENT-01: la entidad responde por el enlace sin iniciar sesión.
-  ejecutarPublico: (accion: (datos: Datos) => Datos) => void
   cambiarContrasena: (correo: string, contrasena: string) => void
 }
 
@@ -96,8 +94,6 @@ export const useAlmacen = create<EstadoAlmacen>()(
             sesion: estado.sesion?.usuarioId === usuario.id ? null : estado.sesion,
           }
         }),
-
-      ejecutarPublico: (accion) => set((estado) => ({ datos: accion(estado.datos) })),
 
       ejecutar: (accion) =>
         set((estado) => {

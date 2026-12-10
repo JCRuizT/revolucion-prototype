@@ -1,8 +1,8 @@
 import { moneda } from '../utils/formato'
 import { puede } from './permisos'
-import { condicionDeContrato, contratosElegiblesConCategoria, enviadaSinRespuesta, lineasAprobadas, lineasPendientesRespuesta, lineasPorAprobar } from './procesos'
+import { condicionDeContrato, contratosElegiblesConCategoria, enAlcance, enviadaSinRespuesta, lineasAprobadas, lineasPendientesRespuesta, lineasPorAprobar } from './procesos'
 import { sugerirMecanico } from './sugerencia'
-import type { Archivo, BorradorOrden, ControlCalidad, Datos, DatosIngreso, EventoHistorial, Firma, IdEstado, ItemOferta, LineaOrden, Notificacion, OrdenTrabajo, Proceso, RegistroInventario, Salida, TipoEvento } from './types'
+import type { Archivo, BorradorOrden, ControlCalidad, Datos, DatosIngreso, EventoHistorial, Firma, IdEstado, ItemOferta, LineaOrden, Notificacion, OrdenTrabajo, Proceso, RegistroInventario, Salida, TipoEvento, Usuario } from './types'
 
 // Acciones que cambian los datos. Funciones puras: reciben los datos y devuelven los datos nuevos.
 export interface Contexto {
@@ -664,19 +664,22 @@ export function procesoDeEnlace(datos: Datos, codigo: string): { proceso: Proces
   return undefined
 }
 
-// Autor de lo que la entidad hace por el enlace, sin iniciar sesión.
-export const USUARIO_ENTIDAD = 'entidad'
+// ENT-01: el enlace solo lo abre y lo responde, con su sesión, un supervisor activo del contrato de la orden.
+export function puedeResponderEnlace(datos: Datos, usuario: Usuario | undefined, proceso: Proceso): boolean {
+  return Boolean(usuario && usuario.tipo === 'supervisor' && puede(usuario, 'supervisor_responder') && enAlcance(datos, usuario, proceso))
+}
 
-// ENT-01: la entidad responde por el enlace, sin iniciar sesión. El sistema calcula el resultado, guarda la respuesta como soporte
+// ENT-01: el supervisor responde por el enlace con la sesión iniciada. El sistema calcula el resultado, guarda la respuesta como soporte
 // (no se adjuntan archivos), cambia el estado y notifica a la coordinación. La entidad no propone valores.
-export function responderPorEnlace(datos: Datos, codigo: string, decisiones: { lineaId: string; decision: 'aprobado' | 'rechazado'; cantidad: number }[], ahora: string): Datos {
+export function responderPorEnlace(datos: Datos, ctx: Contexto, codigo: string, decisiones: { lineaId: string; decision: 'aprobado' | 'rechazado'; cantidad: number }[]): Datos {
   const encontrado = procesoDeEnlace(datos, codigo)
   if (!encontrado) return datos
   const { proceso, envioId } = encontrado
   const envio = proceso.envios.find((e) => e.id === envioId)!
   const resultado = resultadoDe(decisiones)
-  if (envio.respondidoEn || !resultado) return datos
-  const ctx: Contexto = { usuarioId: USUARIO_ENTIDAD, ahora }
+  const usuario = datos.usuarios.find((u) => u.id === ctx.usuarioId)
+  if (envio.respondidoEn || !resultado || !puedeResponderEnlace(datos, usuario, proceso)) return datos
+  const { ahora, usuarioId } = ctx
   const lineas = proceso.ot?.lineas ?? []
   const detalle = decisiones.map((d) => {
     const linea = lineas.find((l) => l.id === d.lineaId)!
@@ -693,7 +696,7 @@ export function responderPorEnlace(datos: Datos, codigo: string, decisiones: { l
         if (!d) return l
         return d.decision === 'aprobado' ? { ...l, respuesta: 'aprobado' as const, cantidadAprobada: d.cantidad, valorAprobado: l.valorUnitario } : { ...l, respuesta: 'rechazado' as const }
       }),
-      respuestas: [...p.ot.respuestas, { id: nuevoId('r'), fecha: ahora, usuarioId: USUARIO_ENTIDAD, envioId, resultado, decisiones: detalle }],
+      respuestas: [...p.ot.respuestas, { id: nuevoId('r'), fecha: ahora, usuarioId, envioId, resultado, decisiones: detalle }],
     },
   }))
   const autorizadas = decisiones.filter((d) => d.decision === 'aprobado').length

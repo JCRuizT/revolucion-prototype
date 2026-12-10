@@ -20,7 +20,7 @@ import { filaDe } from '../src/pages/bandeja/fila'
 import { pestanaInicial } from '../src/pages/expediente/pestanas'
 import { pestanasDeRuta } from '../src/pages/expediente/ruta/modelo'
 import { sugerirMecanico } from '../src/data/sugerencia'
-import { ajustarLinea, agregarLinea, asegurarOrden, puedeAgregarEnOrden, reemplazarItemLinea, retirarLinea, autorizarDiagnostico, cambiarTipoMantenimiento, faltaParaNacer, ordenEnBorrador, generarEnlaceDeRespuesta, modoEdicionLinea, registrarDiagnostico, responderPorEnlace } from '../src/data/acciones'
+import { ajustarLinea, agregarLinea, asegurarOrden, puedeAgregarEnOrden, reemplazarItemLinea, retirarLinea, autorizarDiagnostico, cambiarTipoMantenimiento, faltaParaNacer, ordenEnBorrador, generarEnlaceDeRespuesta, modoEdicionLinea, puedeResponderEnlace, registrarDiagnostico, responderPorEnlace } from '../src/data/acciones'
 
 const ahora = new Date(2026, 10, 14, 10, 0)
 const datos = crearDatosDeDemostracion(ahora)
@@ -88,6 +88,7 @@ describe('gestiones pendientes, condiciones y alertas', () => {
 
 describe('enlace de respuesta de la entidad', () => {
   const ctx = { usuarioId: 'valentina', ahora: ahora.toISOString() }
+  const supervisora = { usuarioId: 'marta', ahora: ahora.toISOString() }
   const enviado = generarEnlaceDeRespuesta(datos, ctx, proceso(121).id)
   const codigo = enviado.procesos.find((p) => p.consecutivo === 121)!.envios.at(-1)!.codigo
   const de = (d: typeof datos) => d.procesos.find((p) => p.consecutivo === 121)!
@@ -95,12 +96,12 @@ describe('enlace de respuesta de la entidad', () => {
     const lineas = de(enviado).ot!.lineas
     return responderPorEnlace(
       enviado,
+      supervisora,
       codigo,
       lineas.map((l, i) => {
         const aprueba = decision === 'aprobado' && !(quitarUna && i === 0)
         return { lineaId: l.id, decision: aprueba ? 'aprobado' : 'rechazado', cantidad: aprueba ? l.cantidad : 0 }
       }),
-      ahora.toISOString(),
     )
   }
 
@@ -149,7 +150,7 @@ describe('enlace de respuesta de la entidad', () => {
     expect(modoEdicionLinea(de(reabierto), original)).toBe('con_motivo')
 
     // La respuesta se calcula solo con lo enviado: autorizar lo nuevo da "Autorizado" aunque lo anterior siga rechazado.
-    const respondido = responderPorEnlace(reabierto, envio.codigo, [{ lineaId: nuevaId, decision: 'aprobado', cantidad: base.cantidad }], ahora.toISOString())
+    const respondido = responderPorEnlace(reabierto, supervisora, envio.codigo, [{ lineaId: nuevaId, decision: 'aprobado', cantidad: base.cantidad }])
     expect(de(respondido).estado).toBe('autorizado')
     expect(de(respondido).ot!.lineas.find((l) => l.id === original.id)!.respuesta).toBe('rechazado')
   })
@@ -161,8 +162,35 @@ describe('enlace de respuesta de la entidad', () => {
 
   it('el enlace deja de servir después de la respuesta', () => {
     const respondido = responder('aprobado')
-    const otra = responderPorEnlace(respondido, codigo, [], ahora.toISOString())
+    const otra = responderPorEnlace(respondido, supervisora, codigo, [])
     expect(otra).toBe(respondido)
+  })
+
+  it('la respuesta queda a nombre del supervisor que inició sesión', () => {
+    expect(de(responder('aprobado')).ot!.respuestas.at(-1)!.usuarioId).toBe('marta')
+  })
+
+  it('solo un supervisor del contrato, con el permiso, puede responder', () => {
+    const decisiones = de(enviado).ot!.lineas.map((l) => ({ lineaId: l.id, decision: 'aprobado' as const, cantidad: l.cantidad }))
+    for (const usuarioId of ['valentina', 'jorge', 'entidad']) {
+      expect(responderPorEnlace(enviado, { ...supervisora, usuarioId }, codigo, decisiones)).toBe(enviado)
+    }
+    const sinPermiso = {
+      ...enviado,
+      usuarios: enviado.usuarios.map((u) => {
+        if (u.id !== 'marta') return u
+        const { supervisor_responder: _responder, ...permisos } = u.permisos
+        return { ...u, permisos }
+      }),
+    }
+    expect(responderPorEnlace(sinPermiso, supervisora, codigo, decisiones)).toBe(sinPermiso)
+  })
+
+  it('cada contrato con procesos tiene un supervisor que puede responder', () => {
+    const sinSupervisor = datos.procesos
+      .filter((p) => p.ot)
+      .filter((p) => !datos.usuarios.some((u) => puedeResponderEnlace(datos, u, p)))
+    expect(sinSupervisor.map((p) => p.consecutivo)).toEqual([])
   })
 })
 

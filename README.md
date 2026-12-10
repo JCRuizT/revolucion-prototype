@@ -21,6 +21,10 @@ Todos usan la contraseña `Taller2026`. Después de entrar, "Ver como" (arriba a
 | Juan Pérez, técnico de DAZA | juan.perez@daza.com.co | Vehículos en proceso |
 | Pedro Castaño, jefe de taller (Cali Norte) | pedro.castano@revolucion-motors.com | Vehículos en proceso |
 | Marta Ruiz, supervisora de la Policía | marta.ruiz@policia.gov.co | Vehículos en proceso |
+| Jorge Paredes, supervisor de Seguridad y Justicia | jorge.paredes@cali.gov.co | Vehículos en proceso |
+| Diana Ocampo, supervisora del SENA | diana.ocampo@sena.edu.co | Vehículos en proceso |
+| Ricardo Salazar, supervisor de EMCALI | ricardo.salazar@emcali.com.co | Vehículos en proceso |
+| Paola Mina, supervisora de la CVC | paola.mina@cvc.gov.co | Vehículos en proceso |
 | Rosa Velasco, almacenista (alcance global) | rosa.velasco@revolucion-motors.com | Solicitudes de compra |
 | Hernán Quintero, jefe de compras (alcance global) | hernan.quintero@revolucion-motors.com | Órdenes de compra, filtradas en Pendiente de aprobación |
 | Camilo Duarte, gerencia general (alcance global) | camilo.duarte@revolucion-motors.com | Vehículos en proceso |
