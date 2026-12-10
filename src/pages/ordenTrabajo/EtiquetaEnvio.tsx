@@ -1,4 +1,4 @@
-import { Check, Clock, Link2, Send, X, type LucideIcon } from 'lucide-react'
+import { Check, Clock, Send, X, type LucideIcon } from 'lucide-react'
 import { supervisoresDe } from '../../data/acciones'
 import { situacionDeEnvio, type SituacionEnvio } from '../../data/procesos'
 import type { Datos, LineaOrden, Proceso } from '../../data/types'
@@ -6,7 +6,6 @@ import { fechaHora, nombreCompleto } from '../../utils/formato'
 
 const ETIQUETAS: Record<SituacionEnvio, { texto: string; icono: LucideIcon; clase: string }> = {
   sin_enviar: { texto: 'Sin enviar', icono: Clock, clase: 'bg-alerta-fondo text-alerta-texto' },
-  enlace_copiado: { texto: 'Enlace copiado', icono: Link2, clase: 'bg-superficie-suave text-texto-sec' },
   enviada: { texto: 'Enviado', icono: Send, clase: 'bg-marca-suave text-marca' },
   autorizada: { texto: 'Autorizado', icono: Check, clase: 'bg-exito-fondo text-exito' },
   no_autorizada: { texto: 'No autorizado', icono: X, clase: 'bg-error-fondo text-error' },

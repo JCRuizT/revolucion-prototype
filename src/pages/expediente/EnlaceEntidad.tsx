@@ -5,7 +5,7 @@ import { Casilla } from '../../components/Casilla'
 import { Ventana } from '../../components/Ventana'
 import { enviarAlSupervisor, generarEnlaceDeRespuesta, supervisoresDe } from '../../data/acciones'
 import { useAlmacen } from '../../data/almacen'
-import { enviadaSinRespuesta, lineasPendientesRespuesta, totalesDe } from '../../data/procesos'
+import { enviadaSinRespuesta, lineasPendientesRespuesta, situacionDeEnvio, totalesDe } from '../../data/procesos'
 import type { LineaOrden, Proceso } from '../../data/types'
 import { moneda, nombreCompleto } from '../../utils/formato'
 import { copiarAlPortapapeles } from '../../utils/portapapeles'
@@ -37,11 +37,12 @@ export function VentanaEnviar({ proceso, alCerrar, alNoPoderCopiar }: { proceso:
   const datos = useAlmacen((estado) => estado.datos)
   const supervisores = supervisoresDe(datos, proceso)
   const pendientes = lineasPendientesRespuesta(proceso)
-  const enviadas = pendientes.filter((l) => enviadaSinRespuesta(proceso, l))
-  const sinEnviar = pendientes.filter((l) => !enviadaSinRespuesta(proceso, l))
-  const [marcadas, setMarcadas] = useState<string[]>(() => (enviadas.length > 0 ? enviadas : pendientes).map((l) => l.id))
+  const enEnlace = pendientes.filter((l) => enviadaSinRespuesta(proceso, l))
+  const enviadas = pendientes.filter((l) => situacionDeEnvio(proceso, l) === 'enviada')
+  const sinEnviar = pendientes.filter((l) => situacionDeEnvio(proceso, l) === 'sin_enviar')
+  const [marcadas, setMarcadas] = useState<string[]>(() => (enEnlace.length > 0 ? enEnlace : pendientes).map((l) => l.id))
   const elegidas = pendientes.filter((l) => marcadas.includes(l.id))
-  const quitadas = enviadas.filter((l) => !marcadas.includes(l.id)).length
+  const quitadas = enEnlace.filter((l) => !marcadas.includes(l.id)).length
   const marcar = (id: string, marcada: boolean) => setMarcadas((actual) => (marcada ? [...actual, id] : actual.filter((x) => x !== id)))
 
   const confirmar = (enviar: boolean) => {

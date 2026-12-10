@@ -59,3 +59,4 @@ Orden de la metodología. Cada bloque sigue el ciclo: leer especificación, croq
 - 10/12/2026: "Copiar enlace" pasa a "Enviar al supervisor", con "Copiar enlace" y "Enviar y copiar" en la ventana. El envío avisa al supervisor en la campana y por correo (simulado). Pendiente: el menú de solicitudes de aprobación (4 alternativas por elegir).
 - 10/12/2026: etiqueta de envío en cada trabajo o repuesto de la cotización y menú "Solicitudes de aprobación" del supervisor (diseños 1 elegidos por el usuario).
 - 10/12/2026: el supervisor entra directo a "Solicitudes de aprobación" al iniciar sesión.
+- 10/12/2026: se quita la etiqueta "Enlace copiado". Lo que solo se copia sigue "Sin enviar".

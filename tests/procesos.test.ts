@@ -466,12 +466,12 @@ describe('enviar al supervisor (ENT-01)', () => {
     expect(avisos.map((n) => [n.usuarioId, n.ruta, n.correo])).toEqual([['marta', `/respuesta/${codigo}`, true]])
   })
 
-  it('marca cada trabajo o repuesto según se haya copiado o enviado', () => {
+  it('marca como enviado solo lo que se envió, no lo que solo se copió', () => {
     const situacion = (d: typeof datos) => {
       const p = d.procesos.find((x) => x.id === id)!
       return situacionDeEnvio(p, p.ot!.lineas[0])
     }
-    expect([situacion(datos), situacion(conEnlace), situacion(enviado)]).toEqual(['sin_enviar', 'enlace_copiado', 'enviada'])
+    expect([situacion(datos), situacion(conEnlace), situacion(enviado)]).toEqual(['sin_enviar', 'sin_enviar', 'enviada'])
   })
 
   it('queda en el historial a quién se envió', () => {
