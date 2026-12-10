@@ -638,14 +638,21 @@ export function resultadoDe(decisiones: { decision?: 'aprobado' | 'rechazado' }[
   return 'parcial'
 }
 
-// ENT-01: la coordinación genera y copia un enlace único para la entidad; el sistema no envía nada. El proceso pasa a "Pendiente de respuesta".
+// ENT-01: la coordinación elige qué va en el enlace, entre lo pendiente de respuesta, y lo copia; el sistema no envía nada. El proceso pasa a "Pendiente de respuesta".
 // Después de la autorización, el enlace lleva solo lo pendiente de respuesta y el estado no cambia; con "No autorizado" y trabajos o
 // repuestos nuevos, el proceso vuelve a "Pendiente de respuesta".
-export function generarEnlaceDeRespuesta(datos: Datos, ctx: Contexto, procesoId: string): Datos {
+export function generarEnlaceDeRespuesta(datos: Datos, ctx: Contexto, procesoId: string, seleccion?: string[]): Datos {
   const proceso = procesoDe(datos, procesoId)
-  // Mientras la entidad no responda hay un solo enlace: se copia el mismo, sin generar otro.
-  if (proceso.envios.some((e) => !e.respondidoEn)) return datos
-  const lineasIds = lineasPendientesRespuesta(proceso).map((l) => l.id)
+  const lineasIds = lineasPendientesRespuesta(proceso).map((l) => l.id).filter((id) => !seleccion || seleccion.includes(id))
+  // Mientras la entidad no responda hay un solo enlace: conserva su dirección y solo cambia lo que lleva.
+  const abierto = proceso.envios.find((e) => !e.respondidoEn)
+  if (abierto) {
+    const igual = lineasIds.length === abierto.lineasIds.length && lineasIds.every((id) => abierto.lineasIds.includes(id))
+    if (!seleccion || lineasIds.length === 0 || igual) return datos
+    const actualizados = actualizarProceso(datos, procesoId, (p) => ({ ...p, envios: p.envios.map((e) => (e.id === abierto.id ? { ...e, lineasIds } : e)) }))
+    return agregarEvento(actualizados, ctx, { procesoId, tipo: 'envio', descripcion: 'Enlace de respuesta actualizado para la entidad' })
+  }
+  if (seleccion && lineasIds.length === 0) return datos
   const codigo = `${Math.random().toString(36).slice(2, 6)}-${Math.random().toString(36).slice(2, 6)}`
   let nuevos = actualizarProceso(datos, procesoId, (p) => ({
     ...p,
@@ -679,6 +686,8 @@ export function responderPorEnlace(datos: Datos, ctx: Contexto, codigo: string, 
   const resultado = resultadoDe(decisiones)
   const usuario = datos.usuarios.find((u) => u.id === ctx.usuarioId)
   if (envio.respondidoEn || !resultado || !puedeResponderEnlace(datos, usuario, proceso)) return datos
+  // Si la coordinación cambió lo que lleva el enlace, no se acepta una respuesta sobre lo anterior.
+  if (decisiones.length !== envio.lineasIds.length || !decisiones.every((d) => envio.lineasIds.includes(d.lineaId))) return datos
   const { ahora, usuarioId } = ctx
   const lineas = proceso.ot?.lineas ?? []
   const detalle = decisiones.map((d) => {

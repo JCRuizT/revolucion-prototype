@@ -91,12 +91,10 @@ export function OrdenTrabajo({ datos, usuario, proceso, alGestionar, alAbrirSald
   const pendientesDespues = lineas.filter((l) => l.respuesta === 'pendiente' && (l.agregadaDespuesDeAutorizar || ot.respuestas.length > 0))
   const respuestaDesdeLaPestana = ['autorizado', 'autorizado_parcialmente', 'en_reparacion'].includes(proceso.estado) && pendientesDespues.length > 0 && puede(usuario, 'estados_enviar')
 
-  // Con un enlace sin responder, "Copiar enlace" copia ese mismo: lo nuevo se envía en otro, después de la respuesta.
   const sinEnviar = lineasSinEnviar(proceso).length
-  const enlaceAbierto = proceso.envios.some((e) => !e.respondidoEn)
-  const porSuEstado = enlaceAbierto ? pendientesDespues.length - sinEnviar : sinEnviar || pendientesDespues.length
+  const porSuEstado = sinEnviar || pendientesDespues.length
   const unos = porSuEstado === 1 ? '1 trabajo o repuesto' : `${porSuEstado} trabajos y repuestos`
-  const textoPendiente = !enlaceAbierto && sinEnviar > 0 ? `${unos} sin enviar a la entidad` : `${unos} ${porSuEstado === 1 ? 'está pendiente' : 'están pendientes'} de la respuesta de la entidad`
+  const textoPendiente = sinEnviar > 0 ? `${unos} sin enviar a la entidad` : `${unos} ${porSuEstado === 1 ? 'está pendiente' : 'están pendientes'} de la respuesta de la entidad`
 
   // Lo que se escribe en la hoja queda vinculado al primer diagnóstico que aún no tiene trabajos ni repuestos.
   const diagnosticosCobrables = proceso.diagnosticos.filter((d) => d.estado === 'registrado')

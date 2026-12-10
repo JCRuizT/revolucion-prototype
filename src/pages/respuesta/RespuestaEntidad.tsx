@@ -83,7 +83,7 @@ export function RespuestaEntidad() {
             ) : (
               <>
                 <section aria-label="Respuesta" className="rounded-xl border border-linea bg-superficie p-4 lg:p-5">
-                  <FormularioRespuesta lineas={lineas} diagnosticos={proceso.diagnosticos} alEnviar={enviar} />
+                  <FormularioRespuesta key={envio.lineasIds.join()} lineas={lineas} diagnosticos={proceso.diagnosticos} alEnviar={enviar} />
                 </section>
                 <dl className="ml-auto grid w-full max-w-xs grid-cols-[1fr_auto] gap-x-6 gap-y-1">
                   <dt className="text-texto-sec">Subtotal sin IVA</dt>

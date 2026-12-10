@@ -25,7 +25,7 @@ import { PanelesRuta } from './ruta/PanelesRuta'
 import { OrdenTrabajo } from '../ordenTrabajo/OrdenTrabajo'
 import { EditorCalidad } from '../calidad/EditorCalidad'
 import { PanelSaldos } from '../saldos/PanelSaldos'
-import { copiarEnlaceDeRespuesta, VentanaEnlaceSinCopiar } from './EnlaceEntidad'
+import { VentanaCopiarEnlace, VentanaEnlaceSinCopiar } from './EnlaceEntidad'
 import { AutorizarDiagnostico } from './VentanasOrden'
 import { claseBoton } from '../../components/styles'
 
@@ -44,6 +44,7 @@ export function Expediente() {
   const [diagnosticoAbierto, setDiagnosticoAbierto] = useState<string | null>(null)
   const [panelSaldos, setPanelSaldos] = useState(false)
   const [enlaceSinCopiar, setEnlaceSinCopiar] = useState<string | null>(null)
+  const [eligiendoEnvio, setEligiendoEnvio] = useState(false)
   const ejecutar = useAlmacen((estado) => estado.ejecutar)
   const proceso = datos.procesos.find((p) => p.id === id)
   // El almacenista no usa la bandeja: llega al proceso desde sus solicitudes y órdenes de compra y solo ve la pestaña Compras.
@@ -98,7 +99,7 @@ export function Expediente() {
       return
     }
     if (gestion === 'enviar_entidad') {
-      void copiarEnlaceDeRespuesta(proceso.id).then(setEnlaceSinCopiar)
+      setEligiendoEnvio(true)
       irA('orden')
       return
     }
@@ -237,6 +238,7 @@ export function Expediente() {
           </>
         )}
       </Tabs>
+      {eligiendoEnvio && <VentanaCopiarEnlace proceso={proceso} alCerrar={() => setEligiendoEnvio(false)} alNoPoderCopiar={setEnlaceSinCopiar} />}
       {enlaceSinCopiar && <VentanaEnlaceSinCopiar enlace={enlaceSinCopiar} alCerrar={() => setEnlaceSinCopiar(null)} />}
 
       {panelSaldos && contratoProceso && <PanelSaldos datos={datos} usuario={usuario} abierto alCerrar={() => setPanelSaldos(false)} contratoId={contratoProceso.id} proceso={proceso} />}

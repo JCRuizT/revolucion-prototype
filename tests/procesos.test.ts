@@ -406,6 +406,53 @@ describe('lo enviado a la entidad queda fijo y lo nuevo queda sin enviar', () =>
   })
 })
 
+describe('elegir qué se envía a la entidad (ENT-01)', () => {
+  const ctx = { usuarioId: 'valentina', ahora: ahora.toISOString() }
+  const supervisora = { usuarioId: 'marta', ahora: ahora.toISOString() }
+  const id = proceso(121).id
+  const de = (d: typeof datos) => d.procesos.find((p) => p.id === id)!
+  const [primera, ...resto] = proceso(121).ot!.lineas.map((l) => l.id)
+  const parcial = generarEnlaceDeRespuesta(datos, ctx, id, [primera])
+  const envio = () => de(parcial).envios.at(-1)!
+  const autorizar = (lineas: string[]) => lineas.map((lineaId) => ({ lineaId, decision: 'aprobado' as const, cantidad: 1 }))
+
+  it('el enlace lleva solo lo elegido y lo demás queda sin enviar', () => {
+    expect(envio().lineasIds).toEqual([primera])
+    expect(lineasSinEnviar(de(parcial)).map((l) => l.id)).toEqual(resto)
+    expect(de(parcial).estado).toBe('pendiente_respuesta')
+  })
+
+  it('sin elegir nada no se genera el enlace', () => {
+    expect(generarEnlaceDeRespuesta(datos, ctx, id, [])).toBe(datos)
+  })
+
+  it('mientras no hay respuesta se agrega y se quita en el mismo enlace', () => {
+    const conOtra = generarEnlaceDeRespuesta(parcial, ctx, id, [primera, resto[0]])
+    expect(de(conOtra).envios).toHaveLength(de(parcial).envios.length)
+    expect(de(conOtra).envios.at(-1)!.codigo).toBe(envio().codigo)
+    expect(de(conOtra).envios.at(-1)!.lineasIds).toEqual([primera, resto[0]])
+    const cambiada = generarEnlaceDeRespuesta(conOtra, ctx, id, [resto[0]])
+    expect(de(cambiada).envios.at(-1)!.lineasIds).toEqual([resto[0]])
+    expect(lineasSinEnviar(de(cambiada)).map((l) => l.id)).toContain(primera)
+  })
+
+  it('copiar sin cambiar la selección no modifica nada', () => {
+    expect(generarEnlaceDeRespuesta(parcial, ctx, id, [primera])).toBe(parcial)
+  })
+
+  it('no se acepta una respuesta sobre algo distinto de lo que lleva el enlace', () => {
+    const conOtra = generarEnlaceDeRespuesta(parcial, ctx, id, [primera, resto[0]])
+    expect(responderPorEnlace(conOtra, supervisora, envio().codigo, autorizar([primera]))).toBe(conOtra)
+  })
+
+  it('lo respondido no se vuelve a enviar y lo que faltaba va en un enlace nuevo', () => {
+    const respondido = responderPorEnlace(parcial, supervisora, envio().codigo, autorizar([primera]))
+    const otro = generarEnlaceDeRespuesta(respondido, ctx, id, [primera, ...resto])
+    expect(de(otro).envios.at(-1)!.codigo).not.toBe(envio().codigo)
+    expect(de(otro).envios.at(-1)!.lineasIds).toEqual(resto)
+  })
+})
+
 describe('un solo enlace abierto por orden', () => {
   const ctx = { usuarioId: 'valentina', ahora: ahora.toISOString() }
 
