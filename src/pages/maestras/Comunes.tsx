@@ -512,6 +512,7 @@ export function TablaFicha<T>({
   marco = false,
   enlace,
   ruta,
+  nuevaPestana = false,
   claseFila,
 }: {
   columnas: ColumnaFicha<T>[]
@@ -522,12 +523,18 @@ export function TablaFicha<T>({
   enlace?: (fila: T) => { a: string; etiqueta: string }
   // Destino al hacer clic en la fila, sin chevron. Con "enlace" no hace falta.
   ruta?: (fila: T) => string | undefined
+  // El clic en la fila abre el destino en otra pestaña.
+  nuevaPestana?: boolean
   claseFila?: (fila: T) => string
 }) {
   const navegar = useNavigate()
   const abrirFila = (f: T) => {
     const a = enlace?.(f).a ?? ruta?.(f)
-    return a ? () => navegar(a) : undefined
+    if (!a) return undefined
+    return () => {
+      if (nuevaPestana) window.open(a, '_blank', 'noreferrer')
+      else navegar(a)
+    }
   }
   const datos = columnas.filter((c) => !c.acciones)
   const acciones = columnas.find((c) => c.acciones)

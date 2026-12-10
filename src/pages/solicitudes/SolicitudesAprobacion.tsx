@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { claseBoton } from '../../components/styles'
 import { Segmentado } from '../../components/Segmentado'
 import { useAlmacen, useUsuarioActual } from '../../data/almacen'
 import { totalesDe } from '../../data/procesos'
@@ -38,11 +37,12 @@ export function SolicitudesAprobacion() {
     {
       titulo: 'Vehículo',
       ajustar: true,
-      celda: ({ proceso }) => (
-        <span className="flex flex-col">
-          <span className="font-semibold">{proceso.ingreso.vehiculo.placa}</span>
-          <span className="text-sm font-normal text-texto-sec">{`${proceso.ingreso.vehiculo.marca} ${proceso.ingreso.vehiculo.linea}`}</span>
-        </span>
+      celda: (s) => (
+        // El enlace deja abrir el registro también con el teclado.
+        <Link to={rutaDe(s)} target="_blank" rel="noreferrer" aria-label={`Abrir la orden de trabajo ${s.proceso.ot?.numero}`} className="flex flex-col">
+          <span className="font-semibold">{s.proceso.ingreso.vehiculo.placa}</span>
+          <span className="text-sm font-normal text-texto-sec">{`${s.proceso.ingreso.vehiculo.marca} ${s.proceso.ingreso.vehiculo.linea}`}</span>
+        </Link>
       ),
     },
     { titulo: 'Orden de trabajo', celda: ({ proceso }) => String(proceso.ot?.numero ?? '') },
@@ -61,15 +61,6 @@ export function SolicitudesAprobacion() {
           },
         },
     { titulo: 'Total con IVA', celda: (s) => moneda(totalesDe(lineasDeSolicitud(s)).total) },
-    {
-      titulo: 'Acciones',
-      acciones: true,
-      celda: (s) => (
-        <Link to={rutaDe(s)} target="_blank" rel="noreferrer" aria-label={`${pendientes ? 'Revisar' : 'Ver'} la orden de trabajo ${s.proceso.ot?.numero}`} className={claseBoton(pendientes ? 'principal' : 'secundario')}>
-          {pendientes ? 'Revisar' : 'Ver'}
-        </Link>
-      ),
-    },
   ]
 
   return (
@@ -89,6 +80,8 @@ export function SolicitudesAprobacion() {
           columnas={columnas}
           filas={pendientes ? porResponder : respondidas}
           clave={(s) => s.envio.id}
+          ruta={rutaDe}
+          nuevaPestana
           vacio={pendientes ? 'No tiene solicitudes por responder' : 'Todavía no ha respondido solicitudes'}
         />
       </div>
