@@ -111,6 +111,13 @@ export const useAlmacen = create<EstadoAlmacen>()(
   ),
 )
 
+// Lo que cambia en otra pestaña (por ejemplo, la orden que se responde aparte) se ve en esta y no se sobrescribe.
+if (typeof window !== 'undefined') {
+  window.addEventListener('storage', (evento) => {
+    if (evento.key === useAlmacen.persist.getOptions().name) void useAlmacen.persist.rehydrate()
+  })
+}
+
 export function useUsuarioActual(): Usuario | undefined {
   return useAlmacen((estado) => estado.datos.usuarios.find((u) => u.id === estado.sesion?.usuarioId))
 }
