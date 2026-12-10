@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { enviarAlSupervisor, generarEnlaceDeRespuesta, responderPorEnlace } from '../src/data/acciones'
 import { crearDatosDeDemostracion } from '../src/data/demo'
-import { menuDelUsuario } from '../src/data/permisos'
+import { menuDelUsuario, paginaDeInicio } from '../src/data/permisos'
 import { solicitudesDeAprobacion } from '../src/data/solicitudes'
 
 const ahora = new Date('2026-12-10T15:00:00')
@@ -17,6 +17,11 @@ describe('solicitudes de aprobación (SUP-05)', () => {
   it('es la primera opción del menú del supervisor y el taller no la ve', () => {
     expect(menuDelUsuario(usuario('marta'))[0].opciones[0].id).toBe('solicitudes-de-aprobacion')
     expect(menuDelUsuario(usuario('valentina')).flatMap((g) => g.opciones).some((o) => o.id === 'solicitudes-de-aprobacion')).toBe(false)
+  })
+
+  it('es la pantalla con la que entra el supervisor', () => {
+    expect(paginaDeInicio(usuario('marta'))).toBe('/solicitudes-de-aprobacion')
+    expect(paginaDeInicio(usuario('valentina'))).toBe('/vehiculos-en-proceso')
   })
 
   it('aparece solo cuando la coordinación la envía, no al copiar el enlace', () => {

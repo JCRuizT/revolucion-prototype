@@ -35,8 +35,10 @@ export function tieneVistaDeBandeja(usuario: Usuario | undefined): boolean {
   return puede(usuario, 'bandeja') && FUNCIONALIDADES_DE_BANDEJA.some((id) => puede(usuario, id))
 }
 
-// NAV-02 punto 5: la bandeja si tiene alguna funcionalidad de la bandeja; si no, la primera opción del menú.
+// NAV-02 punto 5: el supervisor entra a sus solicitudes de aprobación. Los demás, a la bandeja si tienen alguna funcionalidad de la
+// bandeja y, si no, a la primera opción del menú.
 export function paginaDeInicio(usuario: Usuario | undefined): string | null {
+  if (puedeAbrirRuta(usuario, '/solicitudes-de-aprobacion')) return '/solicitudes-de-aprobacion'
   if (tieneVistaDeBandeja(usuario)) return '/vehiculos-en-proceso'
   const primera = menuDelUsuario(usuario)[0]?.opciones[0]
   return primera?.ruta ?? null
