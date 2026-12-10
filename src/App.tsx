@@ -35,11 +35,13 @@ import { FichaUsuario, PermisosIniciales } from './pages/usuarios/FichaUsuario'
 import { FormularioUsuario } from './pages/usuarios/FormularioUsuario'
 import { Usuarios } from './pages/usuarios/Usuarios'
 import { SemaforoSaldos } from './pages/saldos/SemaforoSaldos'
+import { SolicitudesAprobacion } from './pages/solicitudes/SolicitudesAprobacion'
 import { FichaVehiculo } from './pages/vehiculos/FichaVehiculo'
 import { NuevoVehiculo } from './pages/vehiculos/NuevoVehiculo'
 import { Vehiculos } from './pages/vehiculos/Vehiculos'
 
 const PAGINAS_MAESTRAS: Record<string, ReactElement> = {
+  'solicitudes-de-aprobacion': <SolicitudesAprobacion />,
   entidades: <Entidades />,
   dependencias: <Dependencias />,
   contratos: <Contratos />,

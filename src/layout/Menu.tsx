@@ -21,9 +21,10 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { NavLink, useLocation } from 'react-router'
-import { useUsuarioActual } from '../data/almacen'
+import { useAlmacen, useUsuarioActual } from '../data/almacen'
 import type { IdIcono } from '../data/menu'
 import { menuDelUsuario } from '../data/permisos'
+import { solicitudesDeAprobacion } from '../data/solicitudes'
 
 const ICONOS: Record<IdIcono, LucideIcon> = {
   taller: Wrench,
@@ -62,6 +63,8 @@ export function Menu({ contraido = false, alElegir }: PropiedadesMenu) {
   const usuario = useUsuarioActual()
   const { pathname } = useLocation()
   const grupos = menuDelUsuario(usuario)
+  const datos = useAlmacen((estado) => estado.datos)
+  const porResponder = solicitudesDeAprobacion(datos, usuario).porResponder.length
 
   return (
     <nav aria-label="Menú principal" className="flex flex-col">
@@ -85,21 +88,28 @@ export function Menu({ contraido = false, alElegir }: PropiedadesMenu) {
             {grupo.opciones.map((opcion) => {
               const Icono = ICONOS[opcion.icono]
               const enExpediente = opcion.id === 'vehiculos-en-proceso' && pathname.startsWith('/procesos/')
+              const contador = opcion.id === 'solicitudes-de-aprobacion' ? porResponder : 0
+              const nombre = nombreOpcion(opcion.id, opcion.nombre, usuario?.tipo)
               return (
                 <li key={opcion.id}>
                   <NavLink
                     to={opcion.ruta}
                     onClick={alElegir}
-                    title={nombreOpcion(opcion.id, opcion.nombre, usuario?.tipo)}
-                    aria-label={contraido ? nombreOpcion(opcion.id, opcion.nombre, usuario?.tipo) : undefined}
+                    title={nombre}
+                    aria-label={contraido ? (contador ? `${nombre}, ${contador} por responder` : nombre) : undefined}
                     className={({ isActive }) =>
-                      `flex min-h-9 items-center gap-2.5 text-white no-underline hover:bg-white/10 ${
+                      `relative flex min-h-9 items-center gap-2.5 text-white no-underline hover:bg-white/10 ${
                         contraido ? 'justify-center px-2.5' : 'px-3'
                       } ${isActive || enExpediente ? 'bg-white/15 font-medium shadow-[inset_3px_0_0_var(--color-cian)]' : ''}`
                     }
                   >
                     <Icono size={18} className="shrink-0" aria-hidden="true" />
-                    {!contraido && <span className="min-w-0 truncate">{nombreOpcion(opcion.id, opcion.nombre, usuario?.tipo)}</span>}
+                    {!contraido && <span className="min-w-0 py-1 leading-tight">{nombre}</span>}
+                    {contador > 0 && (
+                      <span className={`rounded-full bg-white px-1.5 text-center text-sm font-semibold text-marca ${contraido ? 'absolute top-0.5 right-0.5 min-w-4' : 'ml-auto min-w-5'}`}>
+                        {contador}
+                      </span>
+                    )}
                   </NavLink>
                 </li>
               )

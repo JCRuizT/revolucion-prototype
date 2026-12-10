@@ -29,9 +29,12 @@ export interface OpcionMenu {
   ruta: string
   icono: IdIcono
   requiere: string[]
+  // Opción propia del supervisor de la entidad: un usuario del taller no la ve aunque tenga la funcionalidad.
+  soloSupervisor?: boolean
 }
 
 export const OPCIONES_MENU: OpcionMenu[] = [
+  { id: 'solicitudes-de-aprobacion', grupo: 'procesos', nombre: 'Solicitudes de aprobación', ruta: '/solicitudes-de-aprobacion', icono: 'autorizar', requiere: ['supervisor_responder'], soloSupervisor: true },
   { id: 'vehiculos-en-proceso', grupo: 'procesos', nombre: 'Vehículos en proceso', ruta: '/vehiculos-en-proceso', icono: 'taller', requiere: ['bandeja'] },
   { id: 'historial-de-vehiculos', grupo: 'procesos', nombre: 'Historial de vehículos', ruta: '/historial-de-vehiculos', icono: 'historial', requiere: ['historial_vehiculo', 'supervisor_historial'] },
   { id: 'vehiculos', grupo: 'vehiculos', nombre: 'Vehículos', ruta: '/vehiculos', icono: 'vehiculo', requiere: ['vehiculos_consultar'] },

@@ -67,8 +67,8 @@ export function RespuestaEntidad() {
           </div>
         ) : (
           <>
-            <Link to="/" className="self-start font-medium text-marca hover:text-marca-oscuro">
-              Ir a mis vehículos
+            <Link to="/solicitudes-de-aprobacion" className="self-start font-medium text-marca hover:text-marca-oscuro">
+              Volver a solicitudes de aprobación
             </Link>
             <div className="flex flex-col gap-1">
               <h1 className="titulo-pagina ">{`Orden de trabajo ${ot.numero}`}</h1>
