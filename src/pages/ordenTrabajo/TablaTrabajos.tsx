@@ -8,11 +8,11 @@ import { Ventana } from '../../components/Ventana'
 import { ajustarLinea, modoEdicionLinea, reemplazarItemLinea } from '../../data/acciones'
 import { useAlmacen } from '../../data/almacen'
 import type { Datos, LineaOrden, Proceso } from '../../data/types'
-import { enviadaSinRespuesta, lineasSinEnviar } from '../../data/procesos'
+import { enviadaSinRespuesta } from '../../data/procesos'
 import { moneda } from '../../utils/formato'
-import { textoEstadoLinea } from '../expediente/PestanaOrden'
 import { TEXTO_COMPRA } from '../expediente/VentanasGestion'
 import { BuscadorItems } from './BuscadorItems'
+import { EtiquetaEnvio } from './EtiquetaEnvio'
 import { CAJA_FLOTANTE, OPCION_DE_MENU } from '../../components/styles'
 
 export type ModoOrden = 'libre' | 'con_motivo' | 'solo_lectura'
@@ -127,24 +127,16 @@ function CeldaCantidad({ proceso, linea, conMotivo, alPedirMotivo }: { proceso: 
   )
 }
 
-// Descripción de la línea y, solo cuando hay algo que decir, un renglón con el estado, la compra y la observación.
+// Descripción de la línea y, debajo, su etiqueta de envío con la compra y la observación.
 function CeldaDescripcion({ datos, proceso, linea, editable, alModificar }: { datos: Datos; proceso: Proceso; linea: LineaOrden; editable: boolean; alModificar?: () => void }) {
   const ejecutar = useAlmacen((estado) => estado.ejecutar)
-  const noContemplado = linea.origen === 'no_contemplado'
-  const sinEnviar = lineasSinEnviar(proceso).some((l) => l.id === linea.id)
-  // En el primer envío, lo enviado no se repite en cada línea: lo dice el estado del proceso. Antes de enviar no hay nada que decir.
-  const mostrarEstado = noContemplado || sinEnviar || linea.respuesta !== 'pendiente' || linea.agregadaDespuesDeAutorizar || (proceso.ot?.respuestas.length ?? 0) > 0
-  const estado = sinEnviar ? 'Sin enviar' : textoEstadoLinea(linea)
-  const color = linea.respuesta === 'rechazado' ? 'font-semibold text-error' : linea.respuesta === 'aprobado' ? 'font-semibold text-exito' : sinEnviar || noContemplado ? 'font-medium text-alerta-texto' : 'text-texto-sec'
-  // Con renglón de estado, el nombre y el estado van juntos para que la línea no crezca de más.
-  const conRenglon = Boolean(mostrarEstado || linea.compra || linea.observacion)
   return (
     <span className="flex min-w-0 flex-1 flex-col justify-center py-0.5 @[42rem]:py-0">
       {editable ? (
         <span className="flex items-center gap-2">
           <BuscadorItems
             enCelda
-            conRenglon={conRenglon}
+            conRenglon
             datos={datos}
             proceso={proceso}
             etiqueta={`Trabajo o repuesto ${linea.descripcion}`}
@@ -156,24 +148,23 @@ function CeldaDescripcion({ datos, proceso, linea, editable, alModificar }: { da
           {linea.codigo && <span className="text-sm text-texto-sec tabular-nums @[42rem]:hidden">{linea.codigo}</span>}
         </span>
       ) : (
-        <span className={`break-words @[42rem]:px-1.5 @[52rem]:px-3 ${conRenglon ? '@[42rem]:pt-1' : '@[42rem]:py-2'}`}>
+        <span className="break-words @[42rem]:px-1.5 @[42rem]:pt-1 @[52rem]:px-3">
           {linea.descripcion}
           {linea.codigo && <span className="ml-2 text-sm text-texto-sec tabular-nums @[42rem]:hidden">{linea.codigo}</span>}
         </span>
       )}
-      {conRenglon && (
-        <span className="flex flex-wrap items-center gap-x-3 text-sm text-texto-sec @[42rem]:px-1.5 @[42rem]:pb-1 @[52rem]:px-3">
-          {mostrarEstado && <span className={color}>{noContemplado ? `No contemplado en la oferta, ${estado.toLowerCase()}` : estado}</span>}
-          {linea.compra && <span>{`Compra: ${TEXTO_COMPRA[linea.compra]}`}</span>}
-          {linea.observacion && <span>{linea.observacion}</span>}
-          {alModificar && (
-            <Button aria-label={`Modificar ${linea.descripcion}`} onPress={alModificar} className="inline-flex min-h-11 cursor-pointer items-center gap-1 rounded-lg border border-borde bg-superficie px-2 font-medium text-marca hover:bg-marca-suave sm:min-h-6">
-              <Pencil size={16} aria-hidden="true" />
-              Modificar
-            </Button>
-          )}
-        </span>
-      )}
+      <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-texto-sec @[42rem]:px-1.5 @[42rem]:pb-1 @[52rem]:px-3">
+        <EtiquetaEnvio datos={datos} proceso={proceso} linea={linea} />
+        {linea.origen === 'no_contemplado' && <span className="font-medium text-alerta-texto">No contemplado en la oferta</span>}
+        {linea.compra && <span>{`Compra: ${TEXTO_COMPRA[linea.compra]}`}</span>}
+        {linea.observacion && <span>{linea.observacion}</span>}
+        {alModificar && (
+          <Button aria-label={`Modificar ${linea.descripcion}`} onPress={alModificar} className="inline-flex min-h-11 cursor-pointer items-center gap-1 rounded-lg border border-borde bg-superficie px-2 font-medium text-marca hover:bg-marca-suave sm:min-h-6">
+            <Pencil size={16} aria-hidden="true" />
+            Modificar
+          </Button>
+        )}
+      </span>
     </span>
   )
 }

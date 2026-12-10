@@ -58,6 +58,17 @@ export function lineasSinEnviar(proceso: Proceso): LineaOrden[] {
   return lineasPendientesRespuesta(proceso).filter((l) => !proceso.envios.some((e) => e.lineasIds.includes(l.id)))
 }
 
+export type SituacionEnvio = 'sin_enviar' | 'enlace_copiado' | 'enviada' | 'autorizada' | 'no_autorizada'
+
+// ENT-01: en qué va cada trabajo o repuesto frente al supervisor.
+export function situacionDeEnvio(proceso: Proceso, linea: LineaOrden): SituacionEnvio {
+  if (linea.respuesta === 'aprobado') return 'autorizada'
+  if (linea.respuesta === 'rechazado') return 'no_autorizada'
+  const abierto = proceso.envios.find((e) => !e.respondidoEn && e.lineasIds.includes(linea.id))
+  if (!abierto) return 'sin_enviar'
+  return abierto.enviadoEn ? 'enviada' : 'enlace_copiado'
+}
+
 export function lineasPendientesRespuesta(proceso: Proceso): LineaOrden[] {
   return lineasVigentes(proceso).filter((l) => l.respuesta === 'pendiente')
 }

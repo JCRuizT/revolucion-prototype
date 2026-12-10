@@ -5,7 +5,7 @@ import { crearDatosDeDemostracion } from './demo'
 import type { Datos, Usuario } from './types'
 
 // DIS-03: los datos de texto se guardan en el almacenamiento local del navegador.
-const VERSION_DE_DATOS = 39
+const VERSION_DE_DATOS = 40
 
 interface Sesion {
   usuarioId: string

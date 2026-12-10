@@ -379,6 +379,8 @@ export interface EnvioEntidad {
   fecha: string
   usuarioId: string
   lineasIds: string[]
+  // Cuándo la coordinación lo envió al supervisor. Sin este dato, el enlace solo se copió.
+  enviadoEn?: string
   respondidoEn?: string
 }
 

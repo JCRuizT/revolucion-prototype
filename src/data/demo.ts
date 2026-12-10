@@ -608,7 +608,7 @@ export function crearDatosDeDemostracion(ahora: Date = new Date()): Datos {
       const enviadas = lineas.filter((l) => !l.agregadaDespuesDeAutorizar)
       if (estadoIndice >= posicion('pendiente_respuesta') && enviadas.length > 0) {
         const hEnvio = horaDe('pendiente_respuesta') ?? e.estadoHace + 1
-        envios.push({ id: `${id}-e1`, codigo: `demo-${e.consecutivo}`, fecha: hace(hEnvio), usuarioId: 'valentina', lineasIds: enviadas.map((l) => l.id) })
+        envios.push({ id: `${id}-e1`, codigo: `demo-${e.consecutivo}`, fecha: hace(hEnvio), usuarioId: 'valentina', lineasIds: enviadas.map((l) => l.id), enviadoEn: hace(hEnvio) })
         historial.push({ id: `h-${e.consecutivo}-env`, procesoId: id, fecha: hace(hEnvio), usuarioId: 'valentina', tipo: 'envio', descripcion: 'Enlace de respuesta generado para la entidad' })
       }
       if (autorizado) {

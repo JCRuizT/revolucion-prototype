@@ -15,6 +15,7 @@ import {
   lineasSinEnviar,
   faltaPasarActividades,
   gestionesPendientes,
+  situacionDeEnvio,
 } from '../src/data/procesos'
 import { filaDe } from '../src/pages/bandeja/fila'
 import { pestanaInicial } from '../src/pages/expediente/pestanas'
@@ -463,6 +464,14 @@ describe('enviar al supervisor (ENT-01)', () => {
 
   it('avisa solo al supervisor del contrato, también por correo, y el aviso abre la orden', () => {
     expect(avisos.map((n) => [n.usuarioId, n.ruta, n.correo])).toEqual([['marta', `/respuesta/${codigo}`, true]])
+  })
+
+  it('marca cada trabajo o repuesto según se haya copiado o enviado', () => {
+    const situacion = (d: typeof datos) => {
+      const p = d.procesos.find((x) => x.id === id)!
+      return situacionDeEnvio(p, p.ot!.lineas[0])
+    }
+    expect([situacion(datos), situacion(conEnlace), situacion(enviado)]).toEqual(['sin_enviar', 'enlace_copiado', 'enviada'])
   })
 
   it('queda en el historial a quién se envió', () => {

@@ -697,7 +697,8 @@ export function enviarAlSupervisor(datos: Datos, ctx: Contexto, procesoId: strin
     leida: false,
     correo: true,
   }))
-  const conAvisos = { ...datos, notificaciones: [...datos.notificaciones, ...avisos] }
+  const marcados = actualizarProceso(datos, procesoId, (p) => ({ ...p, envios: p.envios.map((e) => (e.id === envio.id ? { ...e, enviadoEn: ctx.ahora } : e)) }))
+  const conAvisos = { ...marcados, notificaciones: [...marcados.notificaciones, ...avisos] }
   return agregarEvento(conAvisos, ctx, { procesoId, tipo: 'envio', descripcion: `Orden de trabajo enviada a ${destinatarios.map(nombreCompleto).join(', ')}` })
 }
 
