@@ -65,7 +65,7 @@ export function SolicitudesAprobacion() {
       titulo: 'Acciones',
       acciones: true,
       celda: (s) => (
-        <Link to={rutaDe(s)} target={pendientes ? '_blank' : undefined} rel={pendientes ? 'noreferrer' : undefined} aria-label={`${pendientes ? 'Revisar' : 'Ver'} la orden de trabajo ${s.proceso.ot?.numero}`} className={claseBoton(pendientes ? 'principal' : 'secundario')}>
+        <Link to={rutaDe(s)} target="_blank" rel="noreferrer" aria-label={`${pendientes ? 'Revisar' : 'Ver'} la orden de trabajo ${s.proceso.ot?.numero}`} className={claseBoton(pendientes ? 'principal' : 'secundario')}>
           {pendientes ? 'Revisar' : 'Ver'}
         </Link>
       ),
@@ -89,8 +89,6 @@ export function SolicitudesAprobacion() {
           columnas={columnas}
           filas={pendientes ? porResponder : respondidas}
           clave={(s) => s.envio.id}
-          // Por responder solo se abre con "Revisar", en otra pestaña.
-          ruta={pendientes ? undefined : rutaDe}
           vacio={pendientes ? 'No tiene solicitudes por responder' : 'Todavía no ha respondido solicitudes'}
         />
       </div>
