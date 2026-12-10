@@ -458,6 +458,8 @@ export interface Notificacion {
   fecha: string
   evento: string
   procesoId?: string
+  // Adónde lleva el aviso cuando no es al expediente.
+  ruta?: string
   leida: boolean
   correo?: boolean
 }

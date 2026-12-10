@@ -68,7 +68,7 @@ export function OrdenTrabajo({ datos, usuario, proceso, alGestionar, alAbrirSald
   const totalAnterior = useRef(0)
 
   const lineas = lineasVigentes(proceso)
-  // Antes del primer envío, con trabajos ya agregados, la hoja dice lo que falta para copiar el enlace.
+  // Antes del primer envío, con trabajos ya agregados, la hoja dice lo que falta para enviarla.
   const faltaMantenimiento = proceso.estado === 'diagnosticado' && lineas.length > 0 && !ot.tipoMantenimiento && puede(usuario, 'estados_enviar')
   const retiradas = ot.lineas.filter((l) => l.retirada)
   const contrato = datos.contratos.find((c) => c.id === ot.contratoId)
@@ -139,7 +139,7 @@ export function OrdenTrabajo({ datos, usuario, proceso, alGestionar, alAbrirSald
   const aviso = respuestaDesdeLaPestana ? (
     <div className="flex min-w-0 items-center justify-end gap-3 max-sm:w-full max-sm:justify-between">
       <p className="min-w-0">{textoPendiente}</p>
-      <Boton onPress={() => alGestionar('enviar_entidad')}>Copiar enlace</Boton>
+      <Boton onPress={() => alGestionar('enviar_entidad')}>Enviar al supervisor</Boton>
     </div>
   ) : null
 
@@ -164,7 +164,7 @@ export function OrdenTrabajo({ datos, usuario, proceso, alGestionar, alAbrirSald
       {aviso && (ranuraAviso ? createPortal(aviso, ranuraAviso) : aviso)}
       {faltaMantenimiento && (
         <p className="-mb-2 flex flex-wrap items-center gap-2 text-sm">
-          <span className="text-texto-sec">Para copiar enlace falta:</span>
+          <span className="text-texto-sec">Para enviar al supervisor falta:</span>
           <span className="flex items-center gap-1.5 text-error">
             <X size={16} aria-hidden="true" />
             Tipo de mantenimiento

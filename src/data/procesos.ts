@@ -243,7 +243,7 @@ export type IdGestion =
 
 export const TEXTO_GESTION: Record<IdGestion, string> = {
   autorizar_diagnostico: 'Autorizar diagnóstico',
-  enviar_entidad: 'Copiar enlace',
+  enviar_entidad: 'Enviar al supervisor',
   aprobar_actividades: 'Pasar actividades al taller',
   iniciar_reparacion: 'Iniciar reparación',
   terminar_reparacion: 'Terminar reparación',
@@ -298,7 +298,7 @@ export function gestionesPendientes(usuario: Usuario | undefined, proceso: Proce
   // ENT-01: el envío del enlace deja el proceso en "Pendiente de respuesta"; la entidad responde por el enlace. En "Diagnosticado" queda
   // pendiente aunque la orden no exista todavía: el botón aparece cuando se cumplen las condiciones.
   if (e === 'diagnosticado' && puede(usuario, 'estados_enviar')) lista.push('enviar_entidad')
-  // Mientras la entidad no responda, "Copiar enlace" sigue disponible y copia el mismo enlace (20/11/2026).
+  // Mientras la entidad no responda, "Enviar al supervisor" sigue disponible con el mismo enlace.
   if (e === 'pendiente_respuesta' && puede(usuario, 'estados_enviar')) lista.push('enviar_entidad')
   // ENT-01: con "No autorizado" y trabajos o repuestos nuevos pendientes de respuesta, la coordinación también puede copiar el enlace
   // con ellos; el proceso vuelve a "Pendiente de respuesta".

@@ -1,4 +1,4 @@
-import { moneda } from '../utils/formato'
+import { moneda, nombreCompleto } from '../utils/formato'
 import { puede } from './permisos'
 import { condicionDeContrato, contratosElegiblesConCategoria, enAlcance, enviadaSinRespuesta, lineasAprobadas, lineasPendientesRespuesta, lineasPorAprobar } from './procesos'
 import { sugerirMecanico } from './sugerencia'
@@ -674,6 +674,31 @@ export function procesoDeEnlace(datos: Datos, codigo: string): { proceso: Proces
 // ENT-01: el enlace solo lo abre y lo responde, con su sesión, un supervisor activo del contrato de la orden.
 export function puedeResponderEnlace(datos: Datos, usuario: Usuario | undefined, proceso: Proceso): boolean {
   return Boolean(usuario && usuario.tipo === 'supervisor' && puede(usuario, 'supervisor_responder') && enAlcance(datos, usuario, proceso))
+}
+
+// ENT-01: a quién se le puede enviar la orden.
+export function supervisoresDe(datos: Datos, proceso: Proceso): Usuario[] {
+  return datos.usuarios.filter((u) => puedeResponderEnlace(datos, u, proceso) && u.permisos.supervisor_responder.recibeNotificaciones)
+}
+
+// ENT-01 y PAT-05: avisa en el sistema y por correo a los supervisores del contrato. El aviso abre la orden para responderla.
+export function enviarAlSupervisor(datos: Datos, ctx: Contexto, procesoId: string): Datos {
+  const proceso = procesoDe(datos, procesoId)
+  const envio = proceso.envios.find((e) => !e.respondidoEn)
+  const destinatarios = supervisoresDe(datos, proceso)
+  if (!envio || destinatarios.length === 0) return datos
+  const avisos: Notificacion[] = destinatarios.map((u) => ({
+    id: nuevoId('n'),
+    usuarioId: u.id,
+    fecha: ctx.ahora,
+    evento: 'Orden de trabajo por autorizar',
+    procesoId,
+    ruta: `/respuesta/${envio.codigo}`,
+    leida: false,
+    correo: true,
+  }))
+  const conAvisos = { ...datos, notificaciones: [...datos.notificaciones, ...avisos] }
+  return agregarEvento(conAvisos, ctx, { procesoId, tipo: 'envio', descripcion: `Orden de trabajo enviada a ${destinatarios.map(nombreCompleto).join(', ')}` })
 }
 
 // ENT-01: el supervisor responde por el enlace con la sesión iniciada. El sistema calcula el resultado, guarda la respuesta como soporte

@@ -46,7 +46,7 @@ export const FUNCIONALIDADES: Funcionalidad[] = [
   { id: 'autorizar_diagnostico', nombre: 'Autorizar diagnóstico', grupo: 'procesos', archivo: 'Consultar ingresos' },
   { id: 'ingreso_jefe_consultar', nombre: 'Consultar el ingreso del vehículo (jefe de taller)', grupo: 'procesos', archivo: 'Consultar el ingreso del vehículo' },
   { id: 'estados_historial', nombre: 'Estados del proceso del vehículo y su historial', grupo: 'procesos', archivo: 'Estados del proceso del vehículo' },
-  { id: 'estados_enviar', nombre: 'Copiar el enlace de respuesta de la entidad', grupo: 'procesos', archivo: 'Orden de trabajo' },
+  { id: 'estados_enviar', nombre: 'Enviar la orden de trabajo al supervisor', grupo: 'procesos', archivo: 'Orden de trabajo' },
   { id: 'estados_actividades', nombre: 'Pasar las actividades al taller', grupo: 'procesos', archivo: 'Estados del proceso del vehículo' },
   { id: 'estados_reparacion', nombre: 'Pasar el vehículo a reparación', grupo: 'procesos', archivo: 'Estados del proceso del vehículo' },
   { id: 'estados_reparado', nombre: 'Pasar el vehículo a reparado', grupo: 'procesos', archivo: 'Estados del proceso del vehículo' },

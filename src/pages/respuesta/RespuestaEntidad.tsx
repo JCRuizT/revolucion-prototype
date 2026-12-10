@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { CircleCheck } from 'lucide-react'
-import { Navigate, useLocation, useParams } from 'react-router'
+import { Link, Navigate, useLocation, useParams } from 'react-router'
 import { Boton } from '../../components/Boton'
 import { procesoDeEnlace, puedeResponderEnlace, responderPorEnlace } from '../../data/acciones'
 import { useAlmacen, useUsuarioActual } from '../../data/almacen'
@@ -67,6 +67,9 @@ export function RespuestaEntidad() {
           </div>
         ) : (
           <>
+            <Link to="/" className="self-start font-medium text-marca hover:text-marca-oscuro">
+              Ir a mis vehículos
+            </Link>
             <div className="flex flex-col gap-1">
               <h1 className="titulo-pagina ">{`Orden de trabajo ${ot.numero}`}</h1>
               <p className="text-texto-sec">{`${proceso.ingreso.vehiculo.placa}, ${proceso.ingreso.vehiculo.marca} ${proceso.ingreso.vehiculo.linea}, ${entidad?.nombreCorto ?? ''}${contrato ? `, contrato ${contrato.numero}` : ''}`}</p>

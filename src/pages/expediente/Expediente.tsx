@@ -25,7 +25,7 @@ import { PanelesRuta } from './ruta/PanelesRuta'
 import { OrdenTrabajo } from '../ordenTrabajo/OrdenTrabajo'
 import { EditorCalidad } from '../calidad/EditorCalidad'
 import { PanelSaldos } from '../saldos/PanelSaldos'
-import { VentanaCopiarEnlace, VentanaEnlaceSinCopiar } from './EnlaceEntidad'
+import { VentanaEnlaceSinCopiar, VentanaEnviar } from './EnlaceEntidad'
 import { AutorizarDiagnostico } from './VentanasOrden'
 import { claseBoton } from '../../components/styles'
 
@@ -238,7 +238,7 @@ export function Expediente() {
           </>
         )}
       </Tabs>
-      {eligiendoEnvio && <VentanaCopiarEnlace proceso={proceso} alCerrar={() => setEligiendoEnvio(false)} alNoPoderCopiar={setEnlaceSinCopiar} />}
+      {eligiendoEnvio && <VentanaEnviar proceso={proceso} alCerrar={() => setEligiendoEnvio(false)} alNoPoderCopiar={setEnlaceSinCopiar} />}
       {enlaceSinCopiar && <VentanaEnlaceSinCopiar enlace={enlaceSinCopiar} alCerrar={() => setEnlaceSinCopiar(null)} />}
 
       {panelSaldos && contratoProceso && <PanelSaldos datos={datos} usuario={usuario} abierto alCerrar={() => setPanelSaldos(false)} contratoId={contratoProceso.id} proceso={proceso} />}

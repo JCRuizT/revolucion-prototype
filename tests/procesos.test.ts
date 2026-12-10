@@ -20,7 +20,7 @@ import { filaDe } from '../src/pages/bandeja/fila'
 import { pestanaInicial } from '../src/pages/expediente/pestanas'
 import { pestanasDeRuta } from '../src/pages/expediente/ruta/modelo'
 import { sugerirMecanico } from '../src/data/sugerencia'
-import { ajustarLinea, agregarLinea, asegurarOrden, puedeAgregarEnOrden, reemplazarItemLinea, retirarLinea, autorizarDiagnostico, cambiarTipoMantenimiento, faltaParaNacer, ordenEnBorrador, generarEnlaceDeRespuesta, modoEdicionLinea, puedeResponderEnlace, registrarDiagnostico, responderPorEnlace } from '../src/data/acciones'
+import { ajustarLinea, agregarLinea, asegurarOrden, puedeAgregarEnOrden, reemplazarItemLinea, retirarLinea, autorizarDiagnostico, cambiarTipoMantenimiento, faltaParaNacer, ordenEnBorrador, generarEnlaceDeRespuesta, enviarAlSupervisor, modoEdicionLinea, puedeResponderEnlace, supervisoresDe, registrarDiagnostico, responderPorEnlace } from '../src/data/acciones'
 
 const ahora = new Date(2026, 10, 14, 10, 0)
 const datos = crearDatosDeDemostracion(ahora)
@@ -450,6 +450,33 @@ describe('elegir qué se envía a la entidad (ENT-01)', () => {
     const otro = generarEnlaceDeRespuesta(respondido, ctx, id, [primera, ...resto])
     expect(de(otro).envios.at(-1)!.codigo).not.toBe(envio().codigo)
     expect(de(otro).envios.at(-1)!.lineasIds).toEqual(resto)
+  })
+})
+
+describe('enviar al supervisor (ENT-01)', () => {
+  const ctx = { usuarioId: 'valentina', ahora: ahora.toISOString() }
+  const id = proceso(121).id
+  const conEnlace = generarEnlaceDeRespuesta(datos, ctx, id)
+  const codigo = conEnlace.procesos.find((p) => p.id === id)!.envios.at(-1)!.codigo
+  const enviado = enviarAlSupervisor(conEnlace, ctx, id)
+  const avisos = enviado.notificaciones.slice(conEnlace.notificaciones.length)
+
+  it('avisa solo al supervisor del contrato, también por correo, y el aviso abre la orden', () => {
+    expect(avisos.map((n) => [n.usuarioId, n.ruta, n.correo])).toEqual([['marta', `/respuesta/${codigo}`, true]])
+  })
+
+  it('queda en el historial a quién se envió', () => {
+    expect(enviado.historial.at(-1)!.descripcion).toBe('Orden de trabajo enviada a Marta Ruiz')
+  })
+
+  it('sin enlace no hay nada que enviar', () => {
+    expect(enviarAlSupervisor(datos, ctx, id)).toBe(datos)
+  })
+
+  it('sin supervisor con usuario activo no se envía', () => {
+    const sinSupervisor = { ...conEnlace, usuarios: conEnlace.usuarios.map((u) => (u.id === 'marta' ? { ...u, activo: false } : u)) }
+    expect(supervisoresDe(sinSupervisor, sinSupervisor.procesos.find((p) => p.id === id)!)).toEqual([])
+    expect(enviarAlSupervisor(sinSupervisor, ctx, id)).toBe(sinSupervisor)
   })
 })
 

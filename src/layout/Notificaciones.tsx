@@ -75,7 +75,8 @@ export function Notificaciones({ compacto = false }: { compacto?: boolean }) {
                           onPress={() => {
                             marcarLeida(notificacion.id)
                             close()
-                            if (proceso) navegar(`/procesos/${proceso.id}`)
+                            const destino = notificacion.ruta ?? (proceso && `/procesos/${proceso.id}`)
+                            if (destino) navegar(destino)
                           }}
                           className="flex w-full cursor-pointer items-start gap-3 px-4 py-3 text-left hover:bg-superficie-suave"
                         >

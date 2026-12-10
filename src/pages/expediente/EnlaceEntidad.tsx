@@ -3,35 +3,39 @@ import { mostrarAviso } from '../../components/Avisos'
 import { Boton } from '../../components/Boton'
 import { Casilla } from '../../components/Casilla'
 import { Ventana } from '../../components/Ventana'
-import { generarEnlaceDeRespuesta } from '../../data/acciones'
+import { enviarAlSupervisor, generarEnlaceDeRespuesta, supervisoresDe } from '../../data/acciones'
 import { useAlmacen } from '../../data/almacen'
 import { enviadaSinRespuesta, lineasPendientesRespuesta, totalesDe } from '../../data/procesos'
 import type { LineaOrden, Proceso } from '../../data/types'
-import { moneda } from '../../utils/formato'
+import { moneda, nombreCompleto } from '../../utils/formato'
 import { copiarAlPortapapeles } from '../../utils/portapapeles'
 import { CAMPO } from '../../components/styles'
 
 const urlDelEnlace = (codigo: string) => `${window.location.origin}/respuesta/${codigo}`
 
 // "Enlace copiado" solo se avisa si de verdad quedó copiado. Si el navegador no deja copiar, devuelve el enlace para mostrarlo.
-async function copiar(codigo: string): Promise<string | null> {
+async function copiar(codigo: string, enviado: boolean): Promise<string | null> {
   const url = urlDelEnlace(codigo)
-  if (!(await copiarAlPortapapeles(url))) return url
-  mostrarAviso('exito', 'Enlace copiado')
-  return null
+  const copiado = await copiarAlPortapapeles(url)
+  if (copiado) mostrarAviso('exito', enviado ? 'Enviado al supervisor. Enlace copiado' : 'Enlace copiado')
+  else if (enviado) mostrarAviso('exito', 'Enviado al supervisor')
+  return copiado ? null : url
 }
 
-// Genera el enlace con lo elegido, o actualiza el que está sin respuesta, y lo copia. El sistema no envía nada a la entidad: la
-// coordinación lo comparte por el medio que use.
-function copiarEnlaceDeRespuesta(procesoId: string, lineasIds: string[]): Promise<string | null> {
-  useAlmacen.getState().ejecutar((d, ctx) => generarEnlaceDeRespuesta(d, ctx, procesoId, lineasIds))
+// Genera el enlace con lo elegido, o actualiza el que está sin respuesta, y lo copia. Con "enviar", además avisa al supervisor.
+function entregarEnlace(procesoId: string, lineasIds: string[], enviar: boolean): Promise<string | null> {
+  const { ejecutar } = useAlmacen.getState()
+  ejecutar((d, ctx) => generarEnlaceDeRespuesta(d, ctx, procesoId, lineasIds))
+  if (enviar) ejecutar((d, ctx) => enviarAlSupervisor(d, ctx, procesoId))
   const vigente = useAlmacen.getState().datos.procesos.find((p) => p.id === procesoId)?.envios.find((e) => !e.respondidoEn)
-  return vigente ? copiar(vigente.codigo) : Promise.resolve(null)
+  return vigente ? copiar(vigente.codigo, enviar) : Promise.resolve(null)
 }
 
-// ENT-01: antes de copiar, la coordinación marca qué recibe la entidad entre lo que no tiene respuesta. Con un enlace abierto salen
-// marcados los que ya lleva; sin enlace abierto, todos.
-export function VentanaCopiarEnlace({ proceso, alCerrar, alNoPoderCopiar }: { proceso: Proceso; alCerrar: () => void; alNoPoderCopiar: (enlace: string) => void }) {
+// ENT-01: la coordinación marca qué recibe la entidad entre lo que no tiene respuesta, y solo copia el enlace o además lo envía al
+// supervisor. Con un enlace abierto salen marcados los que ya lleva; sin enlace abierto, todos.
+export function VentanaEnviar({ proceso, alCerrar, alNoPoderCopiar }: { proceso: Proceso; alCerrar: () => void; alNoPoderCopiar: (enlace: string) => void }) {
+  const datos = useAlmacen((estado) => estado.datos)
+  const supervisores = supervisoresDe(datos, proceso)
   const pendientes = lineasPendientesRespuesta(proceso)
   const enviadas = pendientes.filter((l) => enviadaSinRespuesta(proceso, l))
   const sinEnviar = pendientes.filter((l) => !enviadaSinRespuesta(proceso, l))
@@ -40,8 +44,8 @@ export function VentanaCopiarEnlace({ proceso, alCerrar, alNoPoderCopiar }: { pr
   const quitadas = enviadas.filter((l) => !marcadas.includes(l.id)).length
   const marcar = (id: string, marcada: boolean) => setMarcadas((actual) => (marcada ? [...actual, id] : actual.filter((x) => x !== id)))
 
-  const confirmar = () => {
-    void copiarEnlaceDeRespuesta(proceso.id, marcadas).then((enlace) => enlace && alNoPoderCopiar(enlace))
+  const confirmar = (enviar: boolean) => {
+    void entregarEnlace(proceso.id, marcadas, enviar).then((enlace) => enlace && alNoPoderCopiar(enlace))
     alCerrar()
   }
 
@@ -67,20 +71,39 @@ export function VentanaCopiarEnlace({ proceso, alCerrar, alNoPoderCopiar }: { pr
     <Ventana
       abierta
       alCerrar={alCerrar}
-      titulo="Elija qué se envía a la entidad"
+      titulo="Enviar al supervisor"
       ancho="mediana"
       acciones={
         <>
           <Boton variante="secundario" onPress={alCerrar}>
             Cancelar
           </Boton>
-          <Boton isDisabled={elegidas.length === 0} onPress={confirmar}>
+          <Boton variante={supervisores.length > 0 ? 'secundario' : undefined} isDisabled={elegidas.length === 0} onPress={() => confirmar(false)}>
             Copiar enlace
           </Boton>
+          {supervisores.length > 0 && (
+            <Boton isDisabled={elegidas.length === 0} onPress={() => confirmar(true)}>
+              Enviar y copiar
+            </Boton>
+          )}
         </>
       }
     >
       <div className="flex flex-col gap-4">
+        {supervisores.length > 0 ? (
+          <dl className="flex gap-3">
+            <dt className="text-texto-sec">Para</dt>
+            <dd className="min-w-0">
+              {supervisores.map((u) => (
+                <p key={u.id} className="break-words">
+                  <span className="font-medium">{nombreCompleto(u)}</span> <span className="text-texto-sec">{u.correo}</span>
+                </p>
+              ))}
+            </dd>
+          </dl>
+        ) : (
+          <p className="text-alerta-texto">El contrato no tiene un supervisor con usuario</p>
+        )}
         {pendientes.length > 1 && (
           <div className="px-3">
             <Casilla marcada={elegidas.length === pendientes.length} alCambiar={(todas) => setMarcadas(todas ? pendientes.map((l) => l.id) : [])}>
